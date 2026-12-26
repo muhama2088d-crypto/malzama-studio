@@ -1,0 +1,2920 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="description" content="مُنسّق الملازم الذكي الاحترافي — أداة أوفلاين متكاملة لتنضيد الملازم العلمية والأدبية والإنكليزية والوزاريات مع تقسيم تلقائي لصفحات A4 وفهرس محتويات وتصدير للوورد وPDF." />
+  <title>مُنسّق الملازم الذكي PRO</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <style>
+    /* ═══════════════════════════════════════════
+       Design Tokens (Light & Dark Themes)
+       ═══════════════════════════════════════════ */
+    :root {
+      --ui-bg: #eef2f7;
+      --ui-card: #ffffff;
+      --ui-surface: #f8fafc;
+      --ui-border: #d8e0ea;
+      --ui-border-soft: #e6ecf3;
+      --ui-text: #0f172a;
+      --ui-muted: #5b6b82;
+      --ui-primary: #1e3a8a;
+      --ui-primary-hover: #172e6e;
+      --ui-primary-fg: #ffffff;
+      --ui-accent: #0284c7;
+      --ui-danger: #dc2626;
+      --ui-success: #15803d;
+      --ui-warn: #b45309;
+      --ui-stage: #d9e1ec;
+      --ui-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 18px rgba(15, 23, 42, 0.05);
+      --ui-radius: 10px;
+    }
+    html[data-ui-theme="dark"] {
+      --ui-bg: #0b1120;
+      --ui-card: #131c31;
+      --ui-surface: #0f172a;
+      --ui-border: #26334d;
+      --ui-border-soft: #1d2840;
+      --ui-text: #e8eef7;
+      --ui-muted: #93a4be;
+      --ui-primary: #3b82f6;
+      --ui-primary-hover: #2563eb;
+      --ui-primary-fg: #ffffff;
+      --ui-accent: #38bdf8;
+      --ui-stage: #0a101d;
+      --ui-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--ui-bg);
+      color: var(--ui-text);
+      min-height: 100vh;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* Scrollbars */
+    .scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .scroll::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.35); border-radius: 999px; }
+    .scroll::-webkit-scrollbar-track { background: transparent; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--ui-card);
+      border-bottom: 1px solid var(--ui-border);
+      padding: 8px 14px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+    }
+    .topbar-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--ui-primary), var(--ui-accent));
+      color: #fff; font-weight: 900; font-size: 16px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(30,58,138,0.28);
+    }
+    .brand-title { font-size: 14.5px; font-weight: 800; line-height: 1.2; display: flex; align-items: center; gap: 6px; }
+    .pro-badge {
+      font-size: 9.5px; font-weight: 800; letter-spacing: 0.6px;
+      background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff;
+      padding: 1px 6px; border-radius: 999px;
+    }
+    .brand-sub { font-size: 11px; color: var(--ui-muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-surface);
+      color: var(--ui-text);
+      padding: 6px 11px; border-radius: 8px;
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+    .btn:hover { border-color: var(--ui-primary); background: var(--ui-card); }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; border-radius: 6px; }
+    .btn-xs { padding: 2px 6px; font-size: 11px; border-radius: 5px; }
+    .btn-primary {
+      background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-primary-fg);
+    }
+    .btn-primary:hover { background: var(--ui-primary-hover); border-color: var(--ui-primary-hover); }
+    .btn-word { background: #1f4e8c; border-color: #1f4e8c; color: #fff; }
+    .btn-word:hover { background: #183f72; border-color: #183f72; }
+    .btn-danger { color: var(--ui-danger); }
+    .btn-danger:hover { border-color: var(--ui-danger); background: rgba(220,38,38,0.08); }
+    .btn-active { background: var(--ui-primary); color: var(--ui-primary-fg); border-color: var(--ui-primary); }
+    .btn-icon { width: 32px; height: 30px; padding: 0; font-size: 16px; line-height: 1; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--ui-surface);
+      color: var(--ui-text);
+      border: 1px solid var(--ui-border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-family: inherit; font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--ui-primary);
+      box-shadow: 0 0 0 2.5px rgba(59,130,246,0.18);
+      background: var(--ui-card);
+    }
+    .textarea { resize: vertical; line-height: 1.6; }
+    .label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ui-muted); margin-bottom: 4px; }
+
+    /* Workspace Split */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(390px, 44%) minmax(0, 56%);
+      height: calc(100vh - 55px);
+      overflow: hidden;
+    }
+    .panel-editor {
+      background: var(--ui-card);
+      border-left: 1px solid var(--ui-border);
+      display: flex; flex-direction: column;
+      min-height: 0; overflow: hidden;
+    }
+    .panel-tabs {
+      display: flex; gap: 2px;
+      padding: 6px 10px 0;
+      border-bottom: 1px solid var(--ui-border);
+      background: var(--ui-surface);
+      overflow-x: auto;
+    }
+    .panel-tab {
+      border: none; border-bottom: 2.5px solid transparent;
+      background: transparent; color: var(--ui-muted);
+      padding: 7px 12px; font-family: inherit; font-size: 12px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; transition: color 0.15s, border-color 0.15s;
+    }
+    .panel-tab:hover { color: var(--ui-text); }
+    .panel-tab.active { color: var(--ui-primary); border-bottom-color: var(--ui-primary); }
+
+    .tab-body {
+      flex: 1; min-height: 0; overflow-y: auto;
+      padding: 12px;
+      display: none; flex-direction: column; gap: 10px;
+    }
+    .tab-body.active { display: flex; }
+
+    /* Mobile Tab Bar */
+    .mobile-bar {
+      display: none;
+      gap: 6px; margin-top: 8px; padding-top: 8px;
+      border-top: 1px solid var(--ui-border-soft);
+    }
+    .mobile-bar .btn { flex: 1; }
+
+    /* Dual Editor Switch */
+    .segmented {
+      display: inline-flex; padding: 3px; border-radius: 8px;
+      background: var(--ui-surface); border: 1px solid var(--ui-border);
+      gap: 2px;
+    }
+    .segmented button {
+      border: none; background: transparent; color: var(--ui-muted);
+      padding: 4px 10px; border-radius: 6px;
+      font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .segmented button.active {
+      background: var(--ui-primary); color: var(--ui-primary-fg);
+    }
+
+    /* Cards & Grids inside Editor */
+    .card {
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border-soft);
+      border-radius: var(--ui-radius);
+      padding: 10px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    /* Visual Block Card */
+    .blk-list { display: flex; flex-direction: column; gap: 8px; }
+    .blk-card {
+      background: var(--ui-card);
+      border: 1px solid var(--ui-border);
+      border-right: 4px solid var(--blk-c, var(--ui-primary));
+      border-radius: 9px;
+      padding: 8px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+      transition: box-shadow 0.14s, border-color 0.14s;
+    }
+    .blk-card:focus-within {
+      border-color: var(--ui-primary);
+      box-shadow: 0 3px 12px rgba(30,58,138,0.1);
+    }
+    .blk-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-bottom: 6px;
+    }
+    .blk-head.collapsed { margin-bottom: 0; }
+    .blk-type-sel {
+      width: auto; padding: 2px 6px; font-size: 11px; font-weight: 800;
+      color: var(--blk-c, var(--ui-primary)); border-radius: 6px;
+      background: var(--ui-surface); border: 1px solid var(--ui-border);
+      cursor: pointer;
+    }
+    .blk-fields { display: flex; flex-direction: column; gap: 5px; }
+    .blk-fields.hidden { display: none; }
+    .blk-summary {
+      font-size: 11.5px; color: var(--ui-muted); flex: 1;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    /* Theme / Cover Swatches */
+    .palette-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .palette-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 9px; border-radius: 8px;
+      background: var(--ui-card); border: 1.5px solid var(--ui-border);
+      color: var(--ui-text); cursor: pointer; text-align: right;
+      font-family: inherit; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .palette-item.active {
+      border-color: var(--ui-primary);
+      box-shadow: 0 0 0 2.5px rgba(59,130,246,0.2);
+    }
+    .swatch {
+      width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+    .cover-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .cover-tile {
+      padding: 5px 4px; border-radius: 7px;
+      border: 1.5px solid var(--ui-border); background: var(--ui-card);
+      cursor: pointer; text-align: center; font-family: inherit; color: var(--ui-text);
+      font-size: 10.5px; font-weight: 700;
+    }
+    .cover-tile.active { border-color: var(--ui-primary); box-shadow: 0 0 0 2px rgba(59,130,246,0.2); }
+    .cover-mini {
+      height: 44px; border-radius: 4px; margin-bottom: 4px; overflow: hidden;
+      border: 1px solid #cbd5e1; background: #fff;
+    }
+
+    /* Switch Row */
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 5px 2px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .switch-row input[type="checkbox"] {
+      width: 16px; height: 16px; accent-color: var(--ui-primary); cursor: pointer;
+    }
+
+    /* Add Block Toolbar */
+    .add-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    }
+    .add-btn {
+      padding: 5px 4px; border-radius: 7px;
+      border: 1px solid var(--ui-border); background: var(--ui-card);
+      color: var(--ui-text); font-family: inherit; font-size: 11px; font-weight: 700;
+      cursor: pointer; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      border-top: 2.5px solid var(--ac, var(--ui-primary));
+      transition: transform 0.08s, box-shadow 0.14s;
+    }
+    .add-btn:hover { box-shadow: 0 2px 8px rgba(15,23,42,0.1); border-color: var(--ac, var(--ui-primary)); }
+    .add-btn:active { transform: scale(0.96); }
+
+    /* Format Toolbar */
+    .fmt-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+      padding: 5px 7px; border-radius: 8px;
+      background: var(--ui-surface); border: 1px solid var(--ui-border-soft);
+    }
+    .fmt-bar .btn-xs { font-weight: 800; min-width: 24px; }
+
+    /* Mini Table Editor */
+    .tbl-editor { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    .tbl-editor td, .tbl-editor th { border: 1px solid var(--ui-border); padding: 2px; }
+    .tbl-editor input {
+      width: 100%; border: none; background: transparent; color: var(--ui-text);
+      font-family: inherit; font-size: 11.5px; padding: 3px 4px; outline: none;
+    }
+    .tbl-editor th { background: rgba(59,130,246,0.1); }
+
+    /* Preview Stage */
+    .panel-preview {
+      background: var(--ui-stage);
+      display: flex; flex-direction: column;
+      min-height: 0; overflow: hidden;
+    }
+    .preview-bar {
+      background: var(--ui-card);
+      border-bottom: 1px solid var(--ui-border);
+      padding: 6px 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .preview-scroll {
+      flex: 1; min-height: 0; overflow: auto;
+      padding: 18px 16px 40px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .pages-wrap {
+      transform-origin: top center;
+      display: flex; flex-direction: column; align-items: center; gap: 18px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+      background: var(--ui-surface); border: 1px solid var(--ui-border);
+      color: var(--ui-text);
+    }
+    .badge-ok { background: rgba(21,128,61,0.12); border-color: rgba(21,128,61,0.3); color: #15803d; }
+    html[data-ui-theme="dark"] .badge-ok { color: #4ade80; }
+
+    /* ═══════════════════════════════════════════
+       Authentic A4 Sheet & Malzama Typography
+       ═══════════════════════════════════════════ */
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      color: #111827;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.22);
+      border-radius: 2px;
+      direction: rtl;
+      text-align: right;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .a4-pattern {
+      position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    }
+    .a4-watermark {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none; z-index: 1; overflow: hidden;
+    }
+    .a4-watermark span {
+      font-size: 56pt; font-weight: 900; color: var(--mz-primary);
+      white-space: nowrap; user-select: none; letter-spacing: 2px;
+    }
+    .a4-watermark img {
+      max-width: 58%; max-height: 58%; object-fit: contain;
+    }
+
+    /* Page Frames */
+    .frame-double {
+      position: absolute; inset: 7mm;
+      border: 2.2px solid var(--mz-primary); pointer-events: none; z-index: 2;
+    }
+    .frame-double::after {
+      content: ""; position: absolute; inset: 2.5px;
+      border: 0.75px solid var(--mz-accent);
+    }
+    .frame-single {
+      position: absolute; inset: 7mm;
+      border: 1.25px solid var(--mz-primary); border-radius: 6px;
+      pointer-events: none; z-index: 2;
+    }
+    .frame-corners {
+      position: absolute; inset: 7mm; pointer-events: none; z-index: 2;
+      border: 0.75px solid var(--mz-border);
+    }
+    .frame-corners::before, .frame-corners::after {
+      content: ""; position: absolute; width: 14mm; height: 14mm;
+      border-color: var(--mz-primary); border-style: solid;
+    }
+    .frame-corners::before { top: -1px; right: -1px; border-width: 3px 3px 0 0; }
+    .frame-corners::after { bottom: -1px; left: -1px; border-width: 0 0 3px 3px; }
+
+    .a4-content {
+      position: relative; z-index: 3;
+      height: 100%; display: flex; flex-direction: column;
+      justify-content: space-between;
+    }
+    .mz-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 1.6px solid var(--mz-primary);
+      padding-bottom: 4px; margin-bottom: 8px;
+      font-size: 9pt; font-weight: 700; color: var(--mz-primary);
+      flex-shrink: 0;
+    }
+    .mz-hdr-logo { width: 18px; height: 18px; object-fit: contain; vertical-align: middle; border-radius: 3px; }
+    .mz-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-top: 1.4px solid var(--mz-primary);
+      padding-top: 4px; margin-top: 8px;
+      font-size: 8.5pt; font-weight: 600; color: #374151;
+      flex-shrink: 0;
+    }
+    .mz-pg-pill {
+      background: var(--mz-primary); color: #fff;
+      padding: 1px 11px; border-radius: 999px;
+      font-size: 8.3pt; font-weight: 800; white-space: nowrap;
+    }
+    .mz-body {
+      flex: 1; min-height: 0; overflow: hidden;
+      text-align: justify;
+    }
+    .mz-cols-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6mm;
+      align-items: start;
+    }
+    .mz-col-rule { border-left: 0.75px dashed var(--mz-border); padding-left: 5mm; }
+
+    /* Malzama Rendered Blocks */
+    .mb-item { margin-bottom: var(--mz-gap, 7px); break-inside: avoid; }
+    .mb-h1 {
+      background: var(--mz-primary); color: #fff;
+      padding: 6px 13px; border-radius: 6px;
+      font-size: 1.18em; font-weight: 800;
+      border-bottom: 3px solid var(--mz-accent);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .mb-h1.st-classic {
+      background: var(--mz-soft); color: var(--mz-primary);
+      border: 1.4px solid var(--mz-primary); border-right: 6px solid var(--mz-primary);
+      border-radius: 2px;
+    }
+    .mb-h1.st-minimal {
+      background: transparent; color: var(--mz-primary);
+      border: none; border-bottom: 2.5px solid var(--mz-primary);
+      border-radius: 0; padding: 3px 2px 5px;
+    }
+    .mb-h1-tag {
+      background: rgba(255,255,255,0.2); padding: 0 8px;
+      border-radius: 999px; font-size: 0.75em; font-weight: 700; white-space: nowrap;
+    }
+    .mb-h1.st-classic .mb-h1-tag, .mb-h1.st-minimal .mb-h1-tag {
+      background: var(--mz-primary); color: #fff;
+    }
+    .mb-h2 {
+      color: var(--mz-primary); font-size: 1.06em; font-weight: 800;
+      padding: 2px 10px 2px 4px;
+      border-right: 4px solid var(--mz-accent);
+      background: linear-gradient(to left, var(--mz-soft), transparent);
+      border-radius: 0 3px 3px 0;
+    }
+    .mb-p { color: #1f2937; margin: 0; }
+    .mb-box {
+      border-radius: 6px; padding: 6.5px 11px;
+      border: 1px solid var(--mz-border); background: #ffffff;
+    }
+    .mb-badge {
+      display: inline-block; font-size: 0.8em; font-weight: 800;
+      padding: 0 7px; border-radius: 4px; margin-left: 5px;
+      color: #fff; background: var(--mz-primary);
+    }
+    .mb-def { background: var(--mz-soft); border-right: 4px solid var(--mz-primary); }
+    .mb-why { background: #f8fafc; border: 1px solid var(--mz-border); border-right: 4px solid var(--mz-accent); }
+    .mb-why .mb-badge { background: var(--mz-accent); }
+    .mb-note { background: #fffbeb; border: 1px solid #f59e0b; border-right: 4px solid #d97706; }
+    .mb-note .mb-badge { background: #d97706; }
+    .mb-min { background: #fefce8; border: 1.4px solid var(--mz-accent); }
+    .mb-min .mb-badge { background: var(--mz-accent); }
+    .mb-example { background: #f0fdf4; border: 1px solid #86efac; border-right: 4px solid #16a34a; }
+    .mb-example .mb-badge { background: #16a34a; }
+    .mb-bw.mb-note, .mb-bw.mb-min, .mb-bw.mb-example, .mb-bw.mb-def, .mb-bw.mb-why {
+      background: #f9fafb; border-color: #374151; border-right-color: #111827;
+    }
+    .mb-bw.mb-note { border-style: dashed; border-right-style: solid; }
+    .mb-bw .mb-badge { background: #111827; color: #fff; }
+    .mb-q { font-weight: 800; color: var(--mz-primary); margin-bottom: 2px; }
+    .mb-mark {
+      float: left; font-size: 0.78em; font-weight: 700; color: var(--mz-primary);
+      border: 1px solid var(--mz-border); background: var(--mz-soft);
+      padding: 0 6px; border-radius: 999px; margin-right: 6px;
+    }
+    .mb-a {
+      color: #1f2937; padding-right: 8px;
+      border-right: 2px solid var(--mz-border); margin-top: 3px;
+    }
+    .mb-a-lbl { font-weight: 800; color: var(--mz-accent); margin-left: 4px; }
+    .mb-a-blank {
+      border-bottom: 1px dashed #9ca3af; height: 18px; margin-top: 5px;
+    }
+    .mb-formula {
+      background: #f8fafc; border: 1.5px solid var(--mz-primary);
+      border-radius: 6px; padding: 8px 12px; text-align: center;
+    }
+    .mb-math {
+      direction: ltr; unicode-bidi: isolate;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.22em; font-weight: 700; color: #0f172a; margin: 3px 0;
+    }
+    .mb-en {
+      direction: ltr; unicode-bidi: isolate; text-align: left;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      background: #f8fafc; border: 1px solid var(--mz-border);
+      border-left: 4px solid var(--mz-primary); border-radius: 6px;
+      padding: 7px 11px; color: #0f172a;
+    }
+    .mb-verse {
+      background: var(--mz-soft); border: 1px solid var(--mz-border);
+      border-top: 2.5px solid var(--mz-primary); border-bottom: 2.5px solid var(--mz-primary);
+      border-radius: 6px; padding: 8px 14px; text-align: center;
+      font-family: "Traditional Arabic", "Amiri", "Times New Roman", serif;
+      font-size: 1.15em; font-weight: 700; color: var(--mz-primary);
+    }
+    .mb-verse-split {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center;
+    }
+    .mb-table { width: 100%; border-collapse: collapse; font-size: 0.93em; }
+    .mb-table th {
+      background: var(--mz-primary); color: #fff;
+      border: 1px solid var(--mz-primary); padding: 5px 7px; font-weight: 700; text-align: center;
+    }
+    .mb-table td {
+      border: 1px solid var(--mz-border); padding: 4.5px 7px; color: #1f2937; vertical-align: top;
+    }
+    .mb-table tr:nth-child(even) td { background: var(--mz-soft); }
+    .mb-list { margin: 0; padding-right: 18px; padding-left: 0; list-style: none; }
+    .mb-list li { position: relative; margin-bottom: 2px; color: #1f2937; }
+    .mb-list li::before {
+      content: "▪"; color: var(--mz-accent); position: absolute; right: -13px; font-weight: 900;
+    }
+    .mb-figure { text-align: center; }
+    .mb-figure img { max-width: 100%; height: auto; border-radius: 5px; border: 1px solid var(--mz-border); }
+    .mb-caption { font-size: 0.82em; color: #4b5563; font-weight: 700; margin-top: 3px; }
+
+    /* Cover Pages (5 designs) */
+    .cv-wrap {
+      height: 100%; display: flex; flex-direction: column;
+      justify-content: space-between; align-items: center; text-align: center;
+    }
+    .cv-logo { max-width: 110px; max-height: 110px; object-fit: contain; border-radius: 10px; margin-bottom: 10px; }
+
+    /* Table of Contents */
+    .toc-title {
+      background: var(--mz-primary); color: #fff;
+      padding: 8px 16px; border-radius: 8px;
+      font-size: 16pt; font-weight: 800; text-align: center;
+      margin-bottom: 14px; border-bottom: 4px solid var(--mz-accent);
+    }
+    .toc-row {
+      display: flex; align-items: baseline; gap: 6px;
+      padding: 5px 4px;
+    }
+    .toc-row.toc-h1 { font-weight: 800; color: var(--mz-primary); font-size: 1.05em; margin-top: 5px; }
+    .toc-row.toc-h2 { font-weight: 600; color: #374151; font-size: 0.94em; padding-right: 20px; }
+    .toc-dots { flex: 1; border-bottom: 1.5px dotted #94a3b8; min-width: 24px; }
+    .toc-pg {
+      font-weight: 800; color: var(--mz-primary);
+      background: var(--mz-soft); padding: 0 8px; border-radius: 999px; font-size: 0.88em;
+    }
+
+    /* Measurement hidden stage */
+    #measureStage {
+      position: fixed; left: -99999px; top: 0;
+      visibility: hidden; pointer-events: none;
+      background: #fff; direction: rtl; text-align: right;
+    }
+
+    /* Toast & Update Banner */
+    .toast {
+      position: fixed; bottom: 18px; left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: #0f172a; color: #fff;
+      padding: 8px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700;
+      opacity: 0; pointer-events: none; z-index: 999;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.err { background: #dc2626; }
+    #updateBanner {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--ui-primary); color: #fff; padding: 10px;
+      text-align: center; font-weight: 700; z-index: 1000; font-size: 13px;
+    }
+    #updateBanner button {
+      background: #fff; color: var(--ui-primary); border: none;
+      padding: 5px 12px; border-radius: 6px; margin-right: 10px;
+      font-family: inherit; font-weight: 800; cursor: pointer;
+    }
+
+    /* Responsive Mobile */
+    @media (max-width: 1023px) {
+      .workspace { grid-template-columns: 1fr; height: auto; overflow: visible; }
+      .panel-editor { border-left: none; }
+      .panel-preview { min-height: 75vh; }
+      .mobile-bar { display: flex; }
+      .mob-hide { display: none !important; }
+      .add-grid { grid-template-columns: repeat(3, 1fr); }
+      .cover-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* Print Styles */
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      html, body {
+        background: #fff !important; width: 210mm !important;
+        margin: 0 !important; padding: 0 !important;
+      }
+      .no-print { display: none !important; }
+      .workspace { display: block !important; height: auto !important; overflow: visible !important; }
+      .panel-preview { display: block !important; background: #fff !important; overflow: visible !important; }
+      .preview-scroll { display: block !important; padding: 0 !important; overflow: visible !important; }
+      .pages-wrap { transform: none !important; gap: 0 !important; display: block !important; }
+      .a4-page {
+        box-shadow: none !important; border-radius: 0 !important;
+        margin: 0 !important; width: 210mm !important; height: 297mm !important;
+        page-break-after: always !important; break-after: page !important;
+      }
+      .a4-page:last-child { page-break-after: auto !important; break-after: auto !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar no-print">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-icon">مـ</div>
+        <div>
+          <div class="brand-title">
+            مُنسّق الملازم الذكي
+            <span class="pro-badge">PRO</span>
+          </div>
+          <div class="brand-sub" id="activeProjectLabel">المشروع الحالي</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnInstall" class="btn btn-sm" style="display:none; background:#dc2626; color:#fff; border-color:#dc2626;">تثبيت التطبيق</button>
+        <button id="btnUndo" class="btn btn-icon" title="تراجع (Ctrl+Z)">↩</button>
+        <button id="btnRedo" class="btn btn-icon" title="إعادة (Ctrl+Y)">↪</button>
+        <button id="btnUiTheme" class="btn btn-icon" title="تبديل الوضع الليلي/النهاري">◐</button>
+        <button id="btnCopyWord" class="btn btn-sm" title="نسخ كامل الملزمة بالألوان والجداول للصقها داخل Microsoft Word">نسخ للوورد</button>
+        <button id="btnExportWord" class="btn btn-sm btn-word" title="تنزيل ملف .doc يفتح مباشرة في Microsoft Word">تصدير Word</button>
+        <button id="btnPrint" class="btn btn-sm btn-primary" title="طباعة أو حفظ كملف PDF بدقة عالية">طباعة / PDF</button>
+      </div>
+    </div>
+
+    <div class="mobile-bar">
+      <button data-mob="editor" class="btn btn-sm btn-active">المحرر</button>
+      <button data-mob="design" class="btn btn-sm">القالب</button>
+      <button data-mob="brand" class="btn btn-sm">الهوية</button>
+      <button data-mob="preview" class="btn btn-sm" id="mobPreviewBtn">المعاينة</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+
+    <!-- Editor / Controls Panel -->
+    <aside id="editorPanel" class="panel-editor no-print">
+      <nav class="panel-tabs">
+        <button data-tab="content" class="panel-tab active">المحتوى</button>
+        <button data-tab="design" class="panel-tab">القالب والطباعة</button>
+        <button data-tab="brand" class="panel-tab">الهوية والأساتذة</button>
+        <button data-tab="projects" class="panel-tab">المشاريع والنسخ</button>
+      </nav>
+
+      <!-- TAB 1: Content -->
+      <section id="tab-content" class="tab-body active scroll">
+        <div class="between">
+          <div class="segmented">
+            <button id="modeBlocks" class="active">بطاقات مرئية</button>
+            <button id="modeText">نص سريع (لصق)</button>
+          </div>
+          <div class="row" style="gap:4px;">
+            <span style="font-size:11px; color:var(--ui-muted); font-weight:700;">نماذج:</span>
+            <button data-preset="bio" class="btn btn-xs">أحياء</button>
+            <button data-preset="phy" class="btn btn-xs">فيزياء</button>
+            <button data-preset="en" class="btn btn-xs">إنكليزي</button>
+            <button data-preset="ar" class="btn btn-xs">عربي</button>
+            <button data-preset="min" class="btn btn-xs">وزاريات</button>
+          </div>
+        </div>
+
+        <!-- Inline Formatting Toolbar -->
+        <div class="fmt-bar">
+          <button data-fmt="bold" class="btn btn-xs" title="خط غامق **نص**">B</button>
+          <button data-fmt="italic" class="btn btn-xs" title="خط مائل *نص*"><i>I</i></button>
+          <button data-fmt="underline" class="btn btn-xs" title="تحته خط __نص__"><u>U</u></button>
+          <button data-fmt="mark" class="btn btn-xs" title="تظليل أصفر ==نص==">تظليل</button>
+          <button data-fmt="blank" class="btn btn-xs" title="إدراج فراغ">فراغ</button>
+          <span style="width:1px; height:16px; background:var(--ui-border); margin:0 2px;"></span>
+          <button data-sym="√" class="btn btn-xs">√</button>
+          <button data-sym="²" class="btn btn-xs">²</button>
+          <button data-sym="³" class="btn btn-xs">³</button>
+          <button data-sym="π" class="btn btn-xs">π</button>
+          <button data-sym="Δ" class="btn btn-xs">Δ</button>
+          <button data-sym="±" class="btn btn-xs">±</button>
+          <button data-sym="×" class="btn btn-xs">×</button>
+          <button data-sym="÷" class="btn btn-xs">÷</button>
+          <button data-sym="≈" class="btn btn-xs">≈</button>
+          <button data-sym="≠" class="btn btn-xs">≠</button>
+          <button data-sym="≤" class="btn btn-xs">≤</button>
+          <button data-sym="≥" class="btn btn-xs">≥</button>
+          <button data-sym="→" class="btn btn-xs">→</button>
+          <button data-sym="⇌" class="btn btn-xs">⇌</button>
+          <button data-sym="°" class="btn btn-xs">°</button>
+        </div>
+
+        <!-- Visual Blocks Mode -->
+        <div id="blocksEditorView" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card">
+            <div class="label" style="margin-bottom:6px;">إضافة عنصر جديد (كل أنواع الملازم):</div>
+            <div class="add-grid" id="addBlockGrid"></div>
+          </div>
+          <div id="blocksList" class="blk-list"></div>
+        </div>
+
+        <!-- Fast Text Markup Mode -->
+        <div id="textEditorView" style="display:none; flex-direction:column; gap:8px; flex:1;">
+          <div class="row">
+            <button id="btnSmartClean" class="btn btn-sm btn-primary">تنظيف وتنسيق ذكي</button>
+            <button id="btnTextToBlocks" class="btn btn-sm">تحويل إلى بطاقات</button>
+            <button id="btnToggleCheat" class="btn btn-sm" style="margin-right:auto;">دليل الرموز</button>
+          </div>
+          <div id="cheatSheet" class="card" style="display:none; font-size:11.5px; color:var(--ui-muted); line-height:1.7;">
+            <b>رموز بداية السطر:</b>
+            <code>عنوان:</code> فصل • <code>فرعي:</code> درس • <code>تعريف:</code> • <code>علل:</code> • <code>س:</code> / <code>ج:</code> • <code>وزاري:</code> • <code>ملاحظة:</code> • <code>مثال:</code> • <code>قانون: الاسم | المعادلة</code> • <code>انكليزي:</code> • <code>بيت: الشطر الأول || الشطر الثاني</code> • <code>- نقطة</code> • <code>---</code> صفحة جديدة • <code>جدول:</code> ثم صفوف بـ <code>|</code> ثم <code>نهاية جدول</code>.
+            <br/><b>تنسيق داخلي:</b> <code>**غامق**</code> • <code>*مائل*</code> • <code>__تحته خط__</code> • <code>==تظليل==</code>
+          </div>
+          <textarea id="rawTextArea" class="textarea scroll" style="min-height:360px; flex:1; font-size:12.5px;" placeholder="الصق النص الخام هنا من الوورد أو التفريغ أو PDF واضغط «تنظيف وتنسيق ذكي»..."></textarea>
+        </div>
+      </section>
+
+      <!-- TAB 2: Design & Print -->
+      <section id="tab-design" class="tab-body scroll">
+        <div class="card">
+          <div class="label">لوحة الألوان (8 أنماط مدروسة للطباعة)</div>
+          <div class="palette-grid" id="paletteGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="label">تصميم صفحة الغلاف (5 قوالب فخمة)</div>
+          <div class="cover-grid" id="coverGrid"></div>
+        </div>
+
+        <div class="card grid-2">
+          <div>
+            <label class="label" for="selStyle">نمط العناوين</label>
+            <select id="selStyle" class="select">
+              <option value="modern">عصري (شريط ملون)</option>
+              <option value="classic">كلاسيكي (إطار رسمي)</option>
+              <option value="minimal">هادئ (خط سفلي)</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="selFrame">إطار الصفحة</label>
+            <select id="selFrame" class="select">
+              <option value="double">مزدوج فاخر</option>
+              <option value="single">ناعم مفرد</option>
+              <option value="corners">زوايا هندسية</option>
+              <option value="none">بدون إطار</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="selPattern">نقش الخلفية</label>
+            <select id="selPattern" class="select">
+              <option value="none">بدون (سادة نظيف)</option>
+              <option value="islamic">زخرفة إسلامية ناعمة</option>
+              <option value="andalusi">معينات أندلسية</option>
+              <option value="grid">شبكة مربعات (علمي)</option>
+              <option value="dots">نقاط هادئة</option>
+              <option value="diagonal">خطوط مائلة رسمية</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="selNumerals">نوع الأرقام</label>
+            <select id="selNumerals" class="select">
+              <option value="hindi">هندية (٠١٢٣٤٥٦٧٨٩)</option>
+              <option value="western">إنكليزية (0123456789)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:9px;">
+          <div class="grid-2">
+            <div>
+              <label class="label" for="selFont">نوع الخط</label>
+              <select id="selFont" class="select">
+                <option value='"Segoe UI", Tahoma, Arial, sans-serif'>Segoe UI (عصري نظيف)</option>
+                <option value='"Simplified Arabic", Arial, sans-serif'>Simplified Arabic (ملازم)</option>
+                <option value='"Sakkal Majalla", Tahoma, sans-serif'>Sakkal Majalla (أنيق)</option>
+                <option value='"Traditional Arabic", "Times New Roman", serif'>Traditional Arabic (كتب)</option>
+                <option value='Calibri, Tahoma, Arial, sans-serif'>Calibri (مدرسي)</option>
+                <option value='Tahoma, Arial, sans-serif'>Tahoma (واضح جداً)</option>
+                <option value='Cairo, Tajawal, "Segoe UI", sans-serif'>Cairo / Tajawal (إن كان مثبتاً)</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" for="selGap">تباعد الفقرات والصناديق</label>
+              <select id="selGap" class="select">
+                <option value="5">ضيق (أكثر محتوى)</option>
+                <option value="8" selected>متوازن (موصى به)</option>
+                <option value="12">مريح (واسع)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="between" style="font-size:11.5px;"><b>حجم الخط</b><span id="lblFontSize">11.5pt</span></div>
+              <input id="rngFontSize" type="range" min="9" max="15" step="0.5" value="11.5" style="width:100%; accent-color:var(--ui-primary);" />
+            </div>
+            <div>
+              <div class="between" style="font-size:11.5px;"><b>تباعد الأسطر</b><span id="lblLineHeight">1.60</span></div>
+              <input id="rngLineHeight" type="range" min="1.3" max="2.1" step="0.05" value="1.6" style="width:100%; accent-color:var(--ui-primary);" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="between" style="font-size:11.5px;"><b>هامش الصفحة</b><span id="lblMargin">13mm</span></div>
+              <input id="rngMargin" type="range" min="10" max="22" step="1" value="13" style="width:100%; accent-color:var(--ui-primary);" />
+            </div>
+            <div>
+              <div class="between" style="font-size:11.5px;"><b>هامش التغليف/السبايرل</b><span id="lblGutter">6mm</span></div>
+              <input id="rngGutter" type="range" min="0" max="16" step="1" value="6" style="width:100%; accent-color:var(--ui-primary);" />
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--ui-muted);">
+            ميزة المطابع: عند تفعيل <b>هامش التغليف (أكبر من 0)</b> يُضاف هامش إضافي تلقائياً بالتناوب (يمين بالصفحات الفردية ويسار بالزوجية) للطباعة وجه وظهر والتجليد الحلزوني!
+          </div>
+        </div>
+
+        <div class="card">
+          <label class="switch-row"><span>إظهار صفحة الغلاف</span><input id="chkCover" type="checkbox" checked /></label>
+          <label class="switch-row"><span>فهرس محتويات تلقائي (بأرقام الصفحات الفعلية)</span><input id="chkToc" type="checkbox" checked /></label>
+          <label class="switch-row"><span>إظهار الأجوبة (أغلقه لنسخة تمارين بدون حلول)</span><input id="chkAnswers" type="checkbox" checked /></label>
+          <label class="switch-row"><span>ترقيم الأسئلة تلقائياً (س١، س٢...)</span><input id="chkAutoNum" type="checkbox" checked /></label>
+          <label class="switch-row"><span>وضع العمودين (للمراجعة المركزة)</span><input id="chkTwoCol" type="checkbox" /></label>
+        </div>
+      </section>
+
+      <!-- TAB 3: Brand & Teacher Profiles -->
+      <section id="tab-brand" class="tab-body scroll">
+        <div class="card">
+          <div class="label">بروفايلات الأساتذة والمكتبات (تبديل بضغطة واحدة)</div>
+          <div class="row">
+            <select id="selProfile" class="select" style="flex:1; min-width:140px;"></select>
+            <button id="btnLoadProfile" class="btn btn-sm">تطبيق</button>
+            <button id="btnSaveProfile" class="btn btn-sm btn-primary">حفظ كبروفايل</button>
+            <button id="btnDelProfile" class="btn btn-sm btn-danger">حذف</button>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+          <div>
+            <label class="label" for="inpTitle">عنوان الملزمة الرئيسي</label>
+            <input id="inpTitle" class="input" type="text" />
+          </div>
+          <div>
+            <label class="label" for="inpSubtitle">وصف فرعي للغلاف (اختياري)</label>
+            <input id="inpSubtitle" class="input" type="text" placeholder="شرح مفصل + وزاريات + ملاحظات ذهبية" />
+          </div>
+          <div class="grid-2">
+            <div><label class="label" for="inpSubject">المادة</label><input id="inpSubject" class="input" type="text" /></div>
+            <div><label class="label" for="inpGrade">الصف / المرحلة</label><input id="inpGrade" class="input" type="text" /></div>
+          </div>
+          <div class="grid-2">
+            <div><label class="label" for="inpTeacher">اسم الأستاذ / المؤلف</label><input id="inpTeacher" class="input" type="text" /></div>
+            <div><label class="label" for="inpYear">السنة / الطبعة</label><input id="inpYear" class="input" type="text" /></div>
+          </div>
+          <div class="grid-2">
+            <div><label class="label" for="inpLibrary">اسم المكتبة / القناة</label><input id="inpLibrary" class="input" type="text" /></div>
+            <div><label class="label" for="inpContact">التواصل / التليجرام</label><input id="inpContact" class="input" type="text" dir="ltr" /></div>
+          </div>
+          <div>
+            <label class="label" for="inpFooterNote">عبارة ختامية على الغلاف</label>
+            <input id="inpFooterNote" class="input" type="text" placeholder="منسّقة ومعدّة للطباعة بأعلى دقة" />
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="between">
+            <span class="label" style="margin:0;">شعار / لوكو المكتبة أو الأستاذ</span>
+            <button id="btnRemoveLogo" class="btn btn-xs btn-danger" style="display:none;">إزالة الشعار</button>
+          </div>
+          <div class="row">
+            <label class="btn btn-sm" style="cursor:pointer;">
+              رفع صورة شعار
+              <input id="inpLogoFile" type="file" accept="image/*" style="display:none;" />
+            </label>
+            <img id="logoPreviewThumb" style="display:none; width:38px; height:38px; object-fit:contain; border-radius:6px; border:1px solid var(--ui-border); background:#fff;" />
+            <span id="logoStatus" style="font-size:11.5px; color:var(--ui-muted);">لم يُضف شعار بعد</span>
+          </div>
+          <label class="switch-row"><span>إظهار الشعار المصغّر في الترويسة</span><input id="chkHdrLogo" type="checkbox" checked /></label>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+          <label class="switch-row"><span>إظهار العلامة المائية في كل الصفحات</span><input id="chkWm" type="checkbox" checked /></label>
+          <div class="grid-2">
+            <div>
+              <label class="label" for="selWmType">النوع</label>
+              <select id="selWmType" class="select">
+                <option value="text">نص</option>
+                <option value="logo">نفس صورة الشعار</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" for="inpWmText">نص العلامة المائية</label>
+              <input id="inpWmText" class="input" type="text" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <div class="between" style="font-size:11.5px;"><b>الشفافية</b><span id="lblWmOp">6%</span></div>
+              <input id="rngWmOp" type="range" min="2" max="20" step="1" value="6" style="width:100%; accent-color:var(--ui-primary);" />
+            </div>
+            <div>
+              <div class="between" style="font-size:11.5px;"><b>زاوية الدوران</b><span id="lblWmAngle">-32°</span></div>
+              <input id="rngWmAngle" type="range" min="-60" max="0" step="2" value="-32" style="width:100%; accent-color:var(--ui-primary);" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Projects & Backup -->
+      <section id="tab-projects" class="tab-body scroll">
+        <div class="card">
+          <div class="label">إحصائيات الملزمة الحالية</div>
+          <div class="grid-3" id="statsGrid"></div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="between">
+            <span class="label" style="margin:0;">مشاريعي المحفوظة</span>
+            <button id="btnNewProject" class="btn btn-sm btn-primary">+ مشروع جديد</button>
+          </div>
+          <div id="projectsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="label">نقل الشغل بين حاسبة الـ Lenovo ولابتوب الـ HP</div>
+          <div class="grid-2">
+            <button id="btnExportJson" class="btn btn-sm">تصدير هذه الملزمة (.json)</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              استيراد ملزمة (.json)
+              <input id="inpImportJson" type="file" accept=".json" style="display:none;" />
+            </label>
+          </div>
+          <div class="grid-2">
+            <button id="btnBackupAll" class="btn btn-sm">نسخة احتياطية كاملة</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              استعادة نسخة كاملة
+              <input id="inpRestoreAll" type="file" accept=".json" style="display:none;" />
+            </label>
+          </div>
+          <div style="font-size:11px; color:var(--ui-muted);">
+            الحفظ التلقائي يعمل محلياً داخل المتصفح. احتفظ دائماً بنسخة `.json` عند إنهاء كل ملزمة لنقلها بسهولة بين الأجهزة.
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Live A4 Multi-Page Preview Panel -->
+    <main id="previewPanel" class="panel-preview mob-hide">
+      <div class="preview-bar no-print">
+        <div class="row">
+          <span class="badge badge-ok" id="pageCountBadge">0 صفحات A4</span>
+          <span class="badge" id="gutterBadge" style="display:none;">تجليد / وجه وظهر ✓</span>
+          <button id="chipAnswers" class="btn btn-xs" title="تبديل سريع بين نسخة الأستاذ ونسخة الطالب">نسخة الأستاذ</button>
+          <button id="chipBw" class="btn btn-xs" title="تبديل سريع لوضع الأبيض والأسود الموفر للحبر">توفير الحبر</button>
+        </div>
+        <div class="row">
+          <span style="font-size:11.5px; color:var(--ui-muted);">تكبير:</span>
+          <input id="rngZoom" type="range" min="35" max="115" step="5" value="70" style="width:92px; accent-color:var(--ui-primary);" />
+          <span id="lblZoom" style="font-size:11.5px; font-weight:800; width:34px; text-align:center;">70%</span>
+          <button id="btnFit" class="btn btn-xs">ملاءمة</button>
+        </div>
+      </div>
+
+      <div id="previewScroll" class="preview-scroll scroll">
+        <div id="pagesWrap" class="pages-wrap"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Offscreen measurement & clipboard helpers -->
+  <div id="measureStage" aria-hidden="true"></div>
+  <div id="copyHelper" style="position:fixed;left:-99999px;top:0;opacity:0;pointer-events:none;"></div>
+  <div id="toast" class="toast no-print"></div>
+  <div id="updateBanner" class="no-print">
+    يوجد تحديث جديد لمُنسّق الملازم الذكي
+    <button id="btnApplyUpdate">تحديث الآن</button>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ═══════════════════════════════════════════
+       1. Palettes, Cover Designs & Block Metadata
+       ═══════════════════════════════════════════ */
+    const PALETTES = {
+      navy:     { name: 'أزرق أكاديمي',      primary: '#1e3a8a', accent: '#0284c7', soft: '#eff6ff', border: '#bfdbfe', isBw: false },
+      emerald:  { name: 'أخضر علمي',         primary: '#065f46', accent: '#059669', soft: '#ecfdf5', border: '#a7f3d0', isBw: false },
+      burgundy: { name: 'عنابي أدبي',        primary: '#7f1d1d', accent: '#b45309', soft: '#fef2f2', border: '#fecaca', isBw: false },
+      slate:    { name: 'كحلي وذهبي وزاري',  primary: '#1e293b', accent: '#b45309', soft: '#f8fafc', border: '#cbd5e1', isBw: false },
+      indigo:   { name: 'بنفسجي إنكليزي',    primary: '#312e81', accent: '#0891b2', soft: '#eef2ff', border: '#c7d2fe', isBw: false },
+      plum:     { name: 'خمري وهادئ',        primary: '#581c87', accent: '#be185d', soft: '#faf5ff', border: '#e9d5ff', isBw: false },
+      bronze:   { name: 'تراثي إسلامي',      primary: '#451a03', accent: '#b45309', soft: '#fffbeb', border: '#fde68a', isBw: false },
+      bw:       { name: 'أبيض وأسود اقتصادي', primary: '#111827', accent: '#374151', soft: '#f3f4f6', border: '#9ca3af', isBw: true }
+    };
+
+    const COVERS = [
+      { id: 'academic', name: 'أكاديمي' },
+      { id: 'modern',   name: 'عصري' },
+      { id: 'islamic',  name: 'إسلامي' },
+      { id: 'science',  name: 'علمي' },
+      { id: 'eco',      name: 'اقتصادي' }
+    ];
+
+    const BLOCK_TYPES = [
+      { type: 'h1',        label: 'عنوان فصل',    color: '#1e3a8a' },
+      { type: 'h2',        label: 'عنوان فرعي',   color: '#0284c7' },
+      { type: 'p',         label: 'فقرة شرح',     color: '#475569' },
+      { type: 'def',       label: 'تعريف',        color: '#0f766e' },
+      { type: 'qa',        label: 'سؤال وجواب',   color: '#1d4ed8' },
+      { type: 'min',       label: 'سؤال وزاري',   color: '#b45309' },
+      { type: 'why',       label: 'علّل',          color: '#0369a1' },
+      { type: 'note',      label: 'ملاحظة',       color: '#d97706' },
+      { type: 'formula',   label: 'قانون/معادلة', color: '#4338ca' },
+      { type: 'example',   label: 'مثال محلول',   color: '#15803d' },
+      { type: 'en',        label: 'نص إنكليزي',   color: '#3730a3' },
+      { type: 'verse',     label: 'آية / شعر',    color: '#7c2d12' },
+      { type: 'table',     label: 'جدول مقارنة',  color: '#334155' },
+      { type: 'list',      label: 'قائمة نقاط',   color: '#475569' },
+      { type: 'image',     label: 'صورة / شكل',   color: '#be185d' },
+      { type: 'pagebreak', label: 'صفحة جديدة',   color: '#64748b' }
+    ];
+
+    const TYPE_MAP = Object.fromEntries(BLOCK_TYPES.map(b => [b.type, b]));
+
+    const uid = () => 'b' + Math.random().toString(36).slice(2, 9);
+
+    /* ═══════════════════════════════════════════
+       2. Built-in Subject Presets
+       ═══════════════════════════════════════════ */
+    const PRESETS = {
+      bio: {
+        meta: {
+          title: 'المراجعة المركزة في علم الأحياء',
+          subtitle: 'شرح مبسط + تعاليل + وزاريات + مقارنات شاملة',
+          subject: 'الأحياء', grade: 'السادس العلمي',
+          palette: 'emerald', coverDesign: 'science', pattern: 'none', numerals: 'hindi'
+        },
+        blocks: [
+          { type: 'h1', text: 'الفصل الأول: الخلية', tag: 'الفصل ١' },
+          { type: 'h2', text: 'أولاً: التركيب الأساسي للخلية' },
+          { type: 'def', text: '**الخلية** هي الوحدة التركيبية والوظيفية الأساسية لجميع الكائنات الحية، وتمتلك القدرة على النمو والتكاثر وتبادل المواد مع محيطها.' },
+          { type: 'why', q: 'وجود الأعراف في الطبقة الداخلية للميتوكوندريا؟', a: 'لزيادة المساحة السطحية للطبقة الداخلية، مما يرفع كفاءة إنتاج جزيئات الطاقة (**ATP**).' },
+          { type: 'min', badge: 'دور أول 2024', q: 'ما موقع وأهمية **جهاز كولجي** في الخلية؟', a: 'يقع في السايتوبلازم بين النواة والغشاء البلازمي. أهميته: بناء وإفراز السكريات المعقدة، وإفراز البروتينات والهرمونات والإنزيمات.' },
+          { type: 'note', label: 'ملاحظة ذهبية', text: 'الغشاء البلازمي ==نصف ناضح== ويحيط بجميع الخلايا، بينما جدار الخلية تام النضوح ويقتصر على الخلايا النباتية.' },
+          { type: 'table', rows: [
+            ['وجه المقارنة', 'بدائية النواة', 'حقيقية النواة'],
+            ['الغلاف النووي', 'لا تمتلك غلافاً نووياً (منطقة نووية)', 'نواة حقيقية محاطة بغلاف نووي'],
+            ['العضيات الغشائية', 'تخلو من العضيات الغشائية', 'تحتوي مايتوكوندريا وكولجي وغيرها'],
+            ['مثال', 'البكتيريا والطحالب الخضر المزرقة', 'النباتات والحيوانات والفطريات']
+          ]},
+          { type: 'h2', text: 'ثانياً: النواة والانقسام الخلوي' },
+          { type: 'qa', mark: '4 درجات', q: 'ما المقصود بالشبكة الكروماتينية؟', a: 'تراكيب خيطية متداخلة غير منتظمة تتضح عند انقسام الخلية مكوّنةً عدداً محدداً من **الكروموسومات**.' },
+          { type: 'list', items: [
+            'تُعد النواة أهم مكونات الخلية لاحتوائها على المادة الوراثية (**DNA**).',
+            'تحتوي النواة على **النوية** والغلاف النووي والعصارة النووية.',
+            'يختلف شكل النواة وموقعها باختلاف نوع الخلية ووظيفتها.'
+          ]}
+        ]
+      },
+      phy: {
+        meta: {
+          title: 'ملزمة الفيزياء — القوانين والمسائل',
+          subtitle: 'جميع القوانين والأمثلة المحلولة والوزاريات',
+          subject: 'الفيزياء', grade: 'السادس العلمي',
+          palette: 'navy', coverDesign: 'science', pattern: 'grid', numerals: 'western'
+        },
+        blocks: [
+          { type: 'h1', text: 'الفصل الأول: المتسعات', tag: 'CH 1' },
+          { type: 'h2', text: 'القوانين الأساسية' },
+          { type: 'formula', label: 'السعة الكهربائية للمتسعة', math: 'C = Q / ΔV', note: 'تقاس السعة بوحدة الفاراد (F) والشحنة بالكولوم (C)' },
+          { type: 'formula', label: 'الطاقة المختزنة في المجال الكهربائي', math: 'PE = ½ C (ΔV)² = ½ Q · ΔV', note: 'انتبه: حوّل المايكرو فاراد (1μF = 10⁻⁶ F) قبل التعويض' },
+          { type: 'example', q: 'متسعة سعتها **4 μF** رُبطت بين قطبي بطارية فرق الجهد بينهما **20 V**. احسب الشحنة والطاقة المختزنة.', steps: 'Q = C × ΔV = 4 × 20 = 80 μC\nPE = ½ Q × ΔV = ½ × (80 × 10⁻⁶) × 20 = 8 × 10⁻⁴ J', answer: 'Q = 80 μC ,  PE = 8 × 10⁻⁴ J' },
+          { type: 'h2', text: 'المقارنة بين ربط التوازي والتوالي' },
+          { type: 'table', rows: [
+            ['الخاصية', 'ربط التوازي', 'ربط التوالي'],
+            ['فرق الجهد', 'ΔV_total = ΔV₁ = ΔV₂', 'ΔV_total = ΔV₁ + ΔV₂'],
+            ['الشحنة الكلية', 'Q_total = Q₁ + Q₂', 'Q_total = Q₁ = Q₂'],
+            ['السعة المكافئة', 'C_eq = C₁ + C₂', '1/C_eq = 1/C₁ + 1/C₂']
+          ]},
+          { type: 'min', badge: 'تمهيدي 2025', q: 'ماذا يحصل لسعة المتسعة عند إدخال مادة عازلة كهربائياً بين صفيحتيها؟', a: 'تزداد السعة حسب العلاقة **C_k = k × C** لأن المجال الكهربائي يقل بنسبة ثابت العزل (k).' }
+        ]
+      },
+      en: {
+        meta: {
+          title: 'English Grammar & Vocabulary — Unit 1',
+          subtitle: 'Clear Rules, Examples & Ministerial Questions',
+          subject: 'اللغة الإنكليزية', grade: 'السادس الإعدادي',
+          palette: 'indigo', coverDesign: 'modern', pattern: 'none', numerals: 'western'
+        },
+        blocks: [
+          { type: 'h1', text: 'Unit 1 — Health & Accidents', tag: 'UNIT 1' },
+          { type: 'h2', text: 'Grammar: Past Simple & Past Continuous' },
+          { type: 'en', text: '**Rule:** We use **Past Continuous** (was / were + V-ing) for the longer action, and **Past Simple** (V-ed / irregular) for the shorter action that interrupted it.\n**Example:** While I ==was driving== to school, I **saw** an accident.' },
+          { type: 'note', label: 'ملاحظة مهمة', text: 'الأداتان **while / as** يتبعهما دائماً ماضٍ مستمر، بينما **when / and** يتبعهما ماضٍ بسيط.' },
+          { type: 'h2', text: 'Important Vocabulary (مفردات مهمة)' },
+          { type: 'table', rows: [
+            ['Word', 'المعنى', 'Example Sentence'],
+            ['ankle', 'كاحل', 'I twisted my ankle playing football.'],
+            ['swollen', 'متورم', 'His leg is very swollen today.'],
+            ['painkiller', 'مسكن ألم', 'Take this painkiller twice a day.'],
+            ['prescription', 'وصفة طبية', 'The doctor wrote a prescription.']
+          ]},
+          { type: 'min', badge: '2024 Round 1', q: 'Complete with the correct form: Khalid (play) football when he (break) his ankle.', a: 'was playing / broke' }
+        ]
+      },
+      ar: {
+        meta: {
+          title: 'قواعد اللغة العربية والأدب',
+          subtitle: 'إعراب مفصّل + شواهد قرآنية وشعرية + وزاريات',
+          subject: 'اللغة العربية', grade: 'السادس الإعدادي',
+          palette: 'burgundy', coverDesign: 'islamic', pattern: 'islamic', numerals: 'hindi'
+        },
+        blocks: [
+          { type: 'h1', text: 'أسلوب الاستفهام', tag: 'الموضوع ١' },
+          { type: 'def', text: '**الاستفهام** هو طلب الفهم عن شيء مجهول لدى المتكلم، وله أدوات هي الحرفان (**هل، الهمزة**) وأسماء الاستفهام.' },
+          { type: 'verse', text: '﴿ وَمَا تِلْكَ بِيَمِينِكَ يَا مُوسَىٰ ﴾', source: 'سورة طه — آية ١٧' },
+          { type: 'min', badge: 'دور أول 2023', q: 'ما نوع الاستفهام في الآية الكريمة أعلاه؟ وما إعراب اسم الاستفهام؟', a: 'استفهام حقيقي **تصوري**. (**ما**): اسم استفهام مبني على السكون في محل رفع مبتدأ أو خبر مقدم، لأنه تلاه اسم معرفة (تلك).' },
+          { type: 'verse', text: 'وَإِذَا صَفَا لَكَ مِنْ زَمَانِكَ وَاحِدٌ || فَهُوَ المُـرَادُ وَأَيْنَ ذَاكَ الوَاحِدُ', source: 'بيت شعري' },
+          { type: 'qa', mark: '3 درجات', q: 'كيف نحول الاستفهام التصوري إلى تصديقي؟', a: 'نحذف **أم المعادلة** وما بعدها، ونكتفي بالهمزة مع المستفهم عنه الأول.' }
+        ]
+      },
+      min: {
+        meta: {
+          title: 'بنك الأسئلة الوزارية المحلولة',
+          subtitle: 'أهم الأسئلة المكررة من 2019 إلى 2026 مع الأجوبة النموذجية',
+          subject: 'مراجعة مركزة', grade: 'السادس الإعدادي',
+          palette: 'slate', coverDesign: 'academic', pattern: 'dots', numerals: 'hindi'
+        },
+        blocks: [
+          { type: 'h1', text: 'الوزاريات الأكثر تكراراً', tag: 'مهم جداً' },
+          { type: 'min', badge: 'دور أول 2022', q: 'اذكر أهم وظائف الشبكة البلازمية الداخلية الخشنة؟', a: '١- بناء البروتينات لوجود الرايبوسومات.\n٢- نقل المواد داخل الخلية.\n٣- تعمل كشبكة هيكلية للمادة البينية.' },
+          { type: 'min', badge: 'دور ثاني 2023', q: 'لماذا تكون إجابة الاستفهام التصوري بـ **التعيين** دائماً؟', a: 'لأن السائل يطلب تحديد أحد أمرين مذكورين بعد الهمزة و(أم المعادلة).' },
+          { type: 'min', badge: 'تمهيدي 2025', q: 'ما سبب نقصان فرق الجهد بين صفيحتي متسعة مشحونة ومفصولة عند إدخال عازل؟', a: 'لأن المجال الكهربائي يقل بنسبة ثابت العزل، وبما أن **ΔV = E · d** يقل فرق الجهد.' },
+          { type: 'note', label: 'نصيحة للامتحان', text: 'احرص على كتابة التعريف كاملاً مع ==الكلمات المفتاحية== لأن الدرجة الوزارية تُوزّع عليها بدقة.' }
+        ]
+      }
+    };
+
+    /* ═══════════════════════════════════════════
+       3. State, History (Undo/Redo) & Storage
+       ═══════════════════════════════════════════ */
+    const STORE_KEY = 'malzama_studio_pro_v1';
+
+    function makeDefaultDoc(presetKey = 'bio') {
+      const p = PRESETS[presetKey] || PRESETS.bio;
+      return {
+        id: uid(),
+        updatedAt: Date.now(),
+        title: p.meta.title,
+        subtitle: p.meta.subtitle,
+        subject: p.meta.subject,
+        grade: p.meta.grade,
+        teacher: 'الأستاذ: علي محمد',
+        library: 'مكتبة الإتقان — تبسيط التقنية',
+        year: 'طبعة 2026 - 2027',
+        contact: '0770 000 0000  |  @my_library',
+        footerNote: 'منسّقة ومعدّة للطباعة بأعلى دقة — جميع الحقوق محفوظة',
+        logo: '',
+        showHdrLogo: true,
+        watermark: true,
+        wmType: 'text',
+        wmText: 'مكتبة الإتقان',
+        wmOpacity: 6,
+        wmAngle: -32,
+        palette: p.meta.palette,
+        coverDesign: p.meta.coverDesign,
+        style: 'modern',
+        frame: 'double',
+        pattern: p.meta.pattern,
+        numerals: p.meta.numerals,
+        font: '"Segoe UI", Tahoma, Arial, sans-serif',
+        fontSize: 11.5,
+        lineHeight: 1.6,
+        gap: 8,
+        margin: 13,
+        gutter: 6,
+        showCover: true,
+        showToc: true,
+        showAnswers: true,
+        autoNum: true,
+        twoCol: false,
+        blocks: p.blocks.map(b => Object.assign({ id: uid(), collapsed: false }, JSON.parse(JSON.stringify(b))))
+      };
+    }
+
+    let store = {
+      uiTheme: 'light',
+      zoom: 68,
+      activeId: null,
+      projects: [],
+      profiles: []
+    };
+
+    let editorMode = 'blocks'; // 'blocks' | 'text'
+    let undoStack = [];
+    let redoStack = [];
+    let lastFocusedInput = null;
+    let renderTimer = null;
+    let saveTimer = null;
+    let lastTocPages = [];
+    let lastPaginated = [];
+
+    function activeDoc() {
+      let d = store.projects.find(p => p.id === store.activeId);
+      if (!d) {
+        d = makeDefaultDoc('bio');
+        store.projects = [d];
+        store.activeId = d.id;
+      }
+      return d;
+    }
+
+    function snapshot() {
+      const snap = JSON.stringify(activeDoc());
+      if (undoStack[undoStack.length - 1] !== snap) {
+        undoStack.push(snap);
+        if (undoStack.length > 40) undoStack.shift();
+        redoStack = [];
+      }
+    }
+
+    function undo() {
+      if (undoStack.length < 2) return toast('لا يوجد تراجع إضافي');
+      const cur = undoStack.pop();
+      redoStack.push(cur);
+      const prev = JSON.parse(undoStack[undoStack.length - 1]);
+      const idx = store.projects.findIndex(p => p.id === store.activeId);
+      if (idx >= 0) store.projects[idx] = prev;
+      syncAllUI();
+      scheduleRender();
+      scheduleSave();
+      toast('تم التراجع');
+    }
+
+    function redo() {
+      if (!redoStack.length) return toast('لا يوجد إعادة');
+      const next = redoStack.pop();
+      undoStack.push(next);
+      const obj = JSON.parse(next);
+      const idx = store.projects.findIndex(p => p.id === store.activeId);
+      if (idx >= 0) store.projects[idx] = obj;
+      syncAllUI();
+      scheduleRender();
+      scheduleSave();
+      toast('تمت الإعادة');
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.projects) && parsed.projects.length) {
+            store = Object.assign(store, parsed);
+          }
+        }
+      } catch (_) {}
+      if (!store.projects.length) {
+        const d = makeDefaultDoc('bio');
+        store.projects = [d];
+        store.activeId = d.id;
+      }
+      if (!store.profiles.length) {
+        store.profiles = [{
+          id: 'default',
+          name: 'مكتبتي الافتراضية',
+          library: 'مكتبة الإتقان — تبسيط التقنية',
+          teacher: 'الأستاذ: علي محمد',
+          subject: 'الأحياء',
+          grade: 'السادس العلمي',
+          year: 'طبعة 2026 - 2027',
+          contact: '0770 000 0000  |  @my_library',
+          wmText: 'مكتبة الإتقان',
+          palette: 'emerald',
+          coverDesign: 'science',
+          logo: ''
+        }];
+      }
+      undoStack = [JSON.stringify(activeDoc())];
+    }
+
+    function saveStore() {
+      try {
+        activeDoc().updatedAt = Date.now();
+        localStorage.setItem(STORE_KEY, JSON.stringify(store));
+      } catch (e) {
+        toast('مساحة التخزين ممتلئة — صدّر نسخة .json احتياطية', true);
+      }
+    }
+    function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveStore, 450); }
+    function scheduleRender(immediate = false) {
+      clearTimeout(renderTimer);
+      if (immediate) renderAllPages();
+      else renderTimer = setTimeout(renderAllPages, 130);
+    }
+
+    const $ = id => document.getElementById(id);
+    function toast(msg, err = false) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.toggle('err', err);
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), err ? 3800 : 2200);
+    }
+
+    /* ═══════════════════════════════════════════
+       4. Text Helpers, Numerals & Markup Sync
+       ═══════════════════════════════════════════ */
+    const HINDI = '٠١٢٣٤٥٦٧٨٩';
+    function convertNums(str, mode) {
+      if (mode === 'hindi') {
+        return String(str).replace(/[0-9]/g, d => HINDI[+d]);
+      }
+      return String(str).replace(/[٠-٩]/g, d => String(HINDI.indexOf(d)));
+    }
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function fmtInline(s, numMode, skipNumConvert = false) {
+      let out = esc(s);
+      if (!skipNumConvert && numMode) out = convertNums(out, numMode);
+      out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      out = out.replace(/__(.+?)__/g, '<u>$1</u>');
+      out = out.replace(/==(.+?)==/g, '<mark style="background:#fef08a;padding:0 3px;border-radius:3px;">$1</mark>');
+      out = out.replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
+      out = out.replace(/\n/g, '<br>');
+      return out;
+    }
+
+    function blocksToText(blocks) {
+      return blocks.map(b => {
+        switch (b.type) {
+          case 'h1': return `عنوان: ${b.text || ''}${b.tag ? ' | ' + b.tag : ''}`;
+          case 'h2': return `فرعي: ${b.text || ''}`;
+          case 'p': return b.text || '';
+          case 'def': return `تعريف: ${b.text || ''}`;
+          case 'note': return `${b.label || 'ملاحظة'}: ${b.text || ''}`;
+          case 'why': return `علل: ${b.q || ''}\nج: ${b.a || ''}`;
+          case 'qa': return `س: ${b.q || ''}${b.mark ? ' [' + b.mark + ']' : ''}\nج: ${b.a || ''}`;
+          case 'min': return `وزاري: ${b.badge ? '(' + b.badge + ') ' : ''}${b.q || ''}\nج: ${b.a || ''}`;
+          case 'formula': return `قانون: ${b.label || ''} | ${b.math || ''}${b.note ? ' | ' + b.note : ''}`;
+          case 'example': return `مثال: ${b.q || ''}\n${(b.steps || '').split('\n').map(l => '- ' + l).join('\n')}${b.answer ? '\nالناتج: ' + b.answer : ''}`;
+          case 'en': return `انكليزي: ${(b.text || '').replace(/\n/g, ' / ')}`;
+          case 'verse': return `بيت: ${b.text || ''}${b.source ? ' [' + b.source + ']' : ''}`;
+          case 'list': return (b.items || []).map(it => '- ' + it).join('\n');
+          case 'table': return `جدول:\n${(b.rows || []).map(r => r.join(' | ')).join('\n')}\nنهاية جدول`;
+          case 'image': return `[صورة: ${b.caption || 'شكل توضيحي'}]`;
+          case 'pagebreak': return '---';
+          default: return b.text || '';
+        }
+      }).join('\n\n');
+    }
+
+    function smartCleanRaw(raw) {
+      return raw
+        .replace(/\r/g, '')
+        .replace(/\u200f|\u200e|\u00a0/g, ' ')
+        .replace(/[ \t]{2,}/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
+        .replace(/“|”/g, '"')
+        .replace(/⎷/g, '√')
+        .split('\n')
+        .map(line => {
+          const s = line.trim();
+          if (!s) return '';
+          if (/^(عنوان|فرعي|تعريف|علل|س|سؤال|وزاري|ج|جواب|ملاحظة|فائدة|تنبيه|مثال|قانون|معادلة|انكليزي|بيت|شاهد|جدول|نهاية جدول)\s*:/.test(s)) return s;
+          if (s === '---') return s;
+          if (/^(الفصل|الوحدة|الباب)\s+/.test(s) || /^Unit\s+\d+/i.test(s)) return `عنوان: ${s}`;
+          if (/^(أولاً|ثانياً|ثالثاً|رابعاً|خامساً|الدرس)\b/.test(s)) return `فرعي: ${s}`;
+          if (/^س\s*[\/\-]\s*/.test(s)) return 'س: ' + s.replace(/^س\s*[\/\-]\s*/, '');
+          if (/^ج\s*[\/\-]\s*/.test(s)) return 'ج: ' + s.replace(/^ج\s*[\/\-]\s*/, '');
+          if (/^الجواب\s*[\/:\-]?\s*/.test(s)) return 'ج: ' + s.replace(/^الجواب\s*[\/:\-]?\s*/, '');
+          if (/^(علّل|علل)\s*[\/:\-]?\s*/.test(s)) return 'علل: ' + s.replace(/^(علّل|علل)\s*[\/:\-]?\s*/, '');
+          if (/^(عرّف|عرف|تعريف)\s+/.test(s)) return 'تعريف: ' + s.replace(/^(عرّف|عرف|تعريف)\s*:?\s*/, '');
+          if (/^(وزاري|سؤال وزاري|دور أول|دور ثاني|تمهيدي)/.test(s)) return 'وزاري: ' + s;
+          if (/^(ملاحظة|تنبيه|فائدة|هام|مهم)\s*[\/:\-]?\s*/.test(s)) return 'ملاحظة: ' + s.replace(/^(ملاحظة|تنبيه|فائدة|هام|مهم)\s*[\/:\-]?\s*/, '');
+          if (/^(مثال)\s*[\/:\-]?\s*/.test(s)) return 'مثال: ' + s.replace(/^(مثال)\s*[\/:\-]?\s*/, '');
+          if (/^﴿.+﴾$/.test(s)) return 'بيت: ' + s;
+          return s;
+        })
+        .join('\n');
+    }
+
+    function textToBlocks(raw, existingImages = []) {
+      const lines = raw.replace(/\r/g, '').split('\n');
+      const out = [];
+      let imgIdx = 0;
+      let i = 0;
+      while (i < lines.length) {
+        const s = lines[i].trim();
+        if (!s) { i++; continue; }
+
+        if (s === '---') { out.push({ id: uid(), type: 'pagebreak', collapsed: false }); i++; continue; }
+
+        if (/^\[صورة:.*\]$/.test(s)) {
+          const cap = s.replace(/^\[صورة:\s*/, '').replace(/\]$/, '');
+          const old = existingImages[imgIdx++];
+          out.push({ id: uid(), type: 'image', src: old ? old.src : '', caption: cap, width: old ? old.width : 70, collapsed: false });
+          i++; continue;
+        }
+
+        if (/^جدول\s*:?$/.test(s)) {
+          const rows = []; i++;
+          while (i < lines.length && !/^نهاية\s*جدول\s*:?$/.test(lines[i].trim())) {
+            const r = lines[i].trim();
+            if (r && r.includes('|')) rows.push(r.split('|').map(c => c.trim()));
+            i++;
+          }
+          if (rows.length) out.push({ id: uid(), type: 'table', rows, collapsed: false });
+          i++; continue;
+        }
+
+        if (/^عنوان\s*:/.test(s)) {
+          const body = s.replace(/^عنوان\s*:\s*/, '');
+          const [text, tag] = body.includes('|') ? body.split('|').map(x => x.trim()) : [body, ''];
+          out.push({ id: uid(), type: 'h1', text, tag, collapsed: false });
+          i++; continue;
+        }
+        if (/^فرعي\s*:/.test(s)) {
+          out.push({ id: uid(), type: 'h2', text: s.replace(/^فرعي\s*:\s*/, ''), collapsed: false });
+          i++; continue;
+        }
+        if (/^تعريف\s*:/.test(s)) {
+          out.push({ id: uid(), type: 'def', text: s.replace(/^تعريف\s*:\s*/, ''), collapsed: false });
+          i++; continue;
+        }
+        if (/^(ملاحظة|فائدة|تنبيه)\s*:/.test(s)) {
+          const m = s.match(/^(ملاحظة|فائدة|تنبيه)\s*:\s*(.*)$/);
+          out.push({ id: uid(), type: 'note', label: m[1], text: m[2], collapsed: false });
+          i++; continue;
+        }
+        if (/^(قانون|معادلة)\s*:/.test(s)) {
+          const parts = s.replace(/^(قانون|معادلة)\s*:\s*/, '').split('|').map(x => x.trim());
+          out.push({ id: uid(), type: 'formula', label: parts[0] || '', math: parts[1] || parts[0] || '', note: parts[2] || '', collapsed: false });
+          i++; continue;
+        }
+        if (/^انكليزي\s*:/.test(s)) {
+          out.push({ id: uid(), type: 'en', text: s.replace(/^انكليزي\s*:\s*/, '').replace(/\s*\/\s*/g, '\n'), collapsed: false });
+          i++; continue;
+        }
+        if (/^(بيت|شاهد)\s*:/.test(s)) {
+          let body = s.replace(/^(بيت|شاهد)\s*:\s*/, '');
+          let source = '';
+          const sm = body.match(/\[([^\]]+)\]$/);
+          if (sm) { source = sm[1]; body = body.replace(/\s*\[[^\]]+\]$/, '').trim(); }
+          out.push({ id: uid(), type: 'verse', text: body, source, collapsed: false });
+          i++; continue;
+        }
+        if (/^مثال\s*:/.test(s)) {
+          const q = s.replace(/^مثال\s*:\s*/, '');
+          const steps = []; let answer = ''; i++;
+          while (i < lines.length && lines[i].trim() && (/^[-•*]\s+/.test(lines[i].trim()) || /^(الناتج|الجواب)\s*:/.test(lines[i].trim()))) {
+            const t = lines[i].trim();
+            if (/^(الناتج|الجواب)\s*:/.test(t)) answer = t.replace(/^(الناتج|الجواب)\s*:\s*/, '');
+            else steps.push(t.replace(/^[-•*]\s+/, ''));
+            i++;
+          }
+          out.push({ id: uid(), type: 'example', q, steps: steps.join('\n'), answer, collapsed: false });
+          continue;
+        }
+        if (/^(علل|س|سؤال|وزاري)\s*:/.test(s)) {
+          const isWhy = /^علل\s*:/.test(s);
+          const isMin = /^وزاري\s*:/.test(s);
+          let q = s.replace(/^(علل|س|سؤال|وزاري)\s*:\s*/, '');
+          let badge = '', mark = '', a = '';
+          if (isMin) {
+            const bm = q.match(/^\(([^)]+)\)\s*/);
+            if (bm) { badge = bm[1]; q = q.slice(bm[0].length); }
+          } else if (!isWhy) {
+            const mm = q.match(/\s*\[([^\]]+)\]$/);
+            if (mm) { mark = mm[1]; q = q.replace(/\s*\[[^\]]+\]$/, ''); }
+          }
+          const nx = (lines[i + 1] || '').trim();
+          if (/^(ج|جواب|الجواب)\s*:/.test(nx)) {
+            a = nx.replace(/^(ج|جواب|الجواب)\s*:\s*/, '');
+            i++;
+          }
+          if (isWhy) out.push({ id: uid(), type: 'why', q, a, collapsed: false });
+          else if (isMin) out.push({ id: uid(), type: 'min', badge, q, a, collapsed: false });
+          else out.push({ id: uid(), type: 'qa', mark, q, a, collapsed: false });
+          i++; continue;
+        }
+        if (/^[-•*]\s+/.test(s)) {
+          const items = [];
+          while (i < lines.length && /^[-•*]\s+/.test(lines[i].trim())) {
+            items.push(lines[i].trim().replace(/^[-•*]\s+/, ''));
+            i++;
+          }
+          out.push({ id: uid(), type: 'list', items, collapsed: false });
+          continue;
+        }
+        out.push({ id: uid(), type: 'p', text: s, collapsed: false });
+        i++;
+      }
+      return out;
+    }
+
+    function compressImage(dataUrl, maxSide, cb) {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        if (scale >= 1 && dataUrl.length < 180000) return cb(dataUrl);
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        const isPng = /^data:image\/png/i.test(dataUrl);
+        cb(c.toDataURL(isPng ? 'image/png' : 'image/jpeg', 0.82));
+      };
+      img.onerror = () => cb(dataUrl);
+      img.src = dataUrl;
+    }
+
+    /* ═══════════════════════════════════════════
+       5. SVG Patterns & Cover Page Generators
+       ═══════════════════════════════════════════ */
+    function patternCss(pattern, color) {
+      const c = (color || '#1e3a8a').replace('#', '%23');
+      switch (pattern) {
+        case 'islamic':
+          return `background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='${c}' fill-opacity='0.045'%3E%3Cpath d='M36 0l10 26 26 10-26 10-10 26-10-26L0 36l26-10z'/%3E%3C/g%3E%3C/svg%3E");background-size:72px 72px;`;
+        case 'andalusi':
+          return `background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='${c}' fill-opacity='0.04'%3E%3Cpath d='M28 56L0 28 28 0l28 28-28 28zm0-9l19-19-19-19-19 19 19 19z'/%3E%3C/g%3E%3C/svg%3E");background-size:56px 56px;`;
+        case 'grid':
+          return `background-image:linear-gradient(${color}12 1px,transparent 1px),linear-gradient(90deg,${color}12 1px,transparent 1px);background-size:16px 16px;`;
+        case 'dots':
+          return `background-image:radial-gradient(${color}20 1px,transparent 1.5px);background-size:14px 14px;`;
+        case 'diagonal':
+          return `background-image:repeating-linear-gradient(45deg,transparent,transparent 11px,${color}0a 11px,${color}0a 12px);`;
+        default:
+          return '';
+      }
+    }
+
+    function renderFrame(frame) {
+      if (frame === 'double') return '<div class="frame-double"></div>';
+      if (frame === 'single') return '<div class="frame-single"></div>';
+      if (frame === 'corners') return '<div class="frame-corners"></div>';
+      return '';
+    }
+
+    function renderWatermark(doc) {
+      if (!doc.watermark) return '';
+      const op = (doc.wmOpacity || 6) / 100;
+      const ang = doc.wmAngle ?? -32;
+      if (doc.wmType === 'logo' && doc.logo) {
+        return `<div class="a4-watermark"><img src="${doc.logo}" style="opacity:${op};transform:rotate(${ang}deg);" alt="" /></div>`;
+      }
+      if (!doc.wmText || !doc.wmText.trim()) return '';
+      return `<div class="a4-watermark"><span style="opacity:${op};transform:rotate(${ang}deg);">${esc(doc.wmText)}</span></div>`;
+    }
+
+    function renderCoverMini(id) {
+      const p = PALETTES[activeDoc().palette] || PALETTES.navy;
+      if (id === 'modern') return `<div style="height:100%;display:flex;flex-direction:column;"><div style="height:40%;background:linear-gradient(135deg,${p.primary},${p.accent});"></div><div style="flex:1;padding:4px;"><div style="height:5px;width:70%;background:${p.primary};margin:4px auto;border-radius:2px;"></div><div style="height:3px;width:50%;background:#cbd5e1;margin:2px auto;border-radius:2px;"></div></div></div>`;
+      if (id === 'islamic') return `<div style="height:100%;padding:4px;background:${p.soft};"><div style="height:100%;border:2px double ${p.primary};display:flex;align-items:center;justify-content:center;"><div style="width:14px;height:14px;background:${p.accent};transform:rotate(45deg);"></div></div></div>`;
+      if (id === 'science') return `<div style="height:100%;background-image:linear-gradient(${p.primary}22 1px,transparent 1px),linear-gradient(90deg,${p.primary}22 1px,transparent 1px);background-size:6px 6px;display:flex;flex-direction:column;justify-content:center;padding:5px;"><div style="height:6px;background:${p.primary};border-radius:2px;margin-bottom:3px;"></div><div style="height:4px;width:65%;background:${p.accent};border-radius:2px;"></div></div>`;
+      if (id === 'eco') return `<div style="height:100%;border:2px solid #111;margin:2px;height:calc(100% - 4px);display:flex;flex-direction:column;justify-content:center;gap:3px;padding:4px;"><div style="height:5px;background:#111;"></div><div style="height:3px;width:60%;background:#555;margin:0 auto;"></div></div>`;
+      return `<div style="height:100%;padding:3px;"><div style="height:100%;border:2px solid ${p.primary};display:flex;flex-direction:column;justify-content:space-between;padding:3px;"><div style="height:7px;background:${p.primary};"></div><div style="height:6px;background:${p.soft};border:1px solid ${p.border};"></div><div style="height:3px;background:${p.accent};"></div></div></div>`;
+    }
+
+    function renderCoverPage(doc, pal) {
+      const m = doc.margin;
+      const gRight = doc.gutter > 0 ? m + doc.gutter : m;
+      const vars = `--mz-primary:${pal.primary};--mz-accent:${pal.accent};--mz-soft:${pal.soft};--mz-border:${pal.border};`;
+      const logoHtml = doc.logo ? `<img src="${doc.logo}" class="cv-logo" alt="" />` : '';
+      const year = esc(convertNums(doc.year, doc.numerals));
+      const contact = esc(doc.contact);
+      let inner = '';
+      let extraBg = '';
+
+      if (doc.coverDesign === 'modern') {
+        inner = `<div style="height:100%;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="background:linear-gradient(135deg,${pal.primary} 0%,${pal.accent} 100%);color:#fff;padding:24mm 16mm 18mm;text-align:center;clip-path:polygon(0 0,100% 0,100% 82%,0 100%);">
+            ${logoHtml}
+            <div style="font-size:15pt;font-weight:800;letter-spacing:0.5px;">${esc(doc.library)}</div>
+            <div style="font-size:10.5pt;opacity:0.9;margin-top:4px;">${year}</div>
+          </div>
+          <div style="padding:10mm 16mm;text-align:center;">
+            <span style="display:inline-block;background:${pal.soft};color:${pal.primary};border:1.5px solid ${pal.primary};padding:4px 18px;border-radius:999px;font-weight:800;font-size:12.5pt;margin-bottom:14px;">${esc(doc.subject)} — ${esc(doc.grade)}</span>
+            <h1 style="font-size:30pt;font-weight:900;color:${pal.primary};line-height:1.3;margin:8px 0 12px;">${esc(doc.title)}</h1>
+            ${doc.subtitle ? `<p style="font-size:12.5pt;color:#475569;margin:0 0 18px;font-weight:600;">${esc(doc.subtitle)}</p>` : ''}
+            <div style="width:90px;height:4px;background:${pal.accent};margin:0 auto 14px;border-radius:999px;"></div>
+            <div style="font-size:15pt;font-weight:800;color:#111827;">إعداد ${esc(doc.teacher)}</div>
+          </div>
+          <div style="border-top:2px solid ${pal.primary};padding:10px 16mm 14mm;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:10.5pt;color:#334155;">
+            <span>${esc(doc.footerNote)}</span>
+            <span dir="ltr" style="color:${pal.primary};">${contact}</span>
+          </div>
+        </div>`;
+        return `<section class="a4-page" style="${vars}font-family:${doc.font};">${inner}</section>`;
+      }
+
+      if (doc.coverDesign === 'islamic') {
+        extraBg = patternCss('islamic', pal.primary);
+        inner = `<div class="cv-wrap" style="padding:16mm 14mm;">
+          <div style="font-size:14pt;font-weight:800;color:${pal.primary};border-bottom:2px solid ${pal.accent};padding-bottom:6px;width:75%;">${esc(doc.library)}</div>
+          <div style="width:100%;border:2.5px double ${pal.primary};background:rgba(255,255,255,0.92);border-radius:12px;padding:24px 18px;">
+            ${logoHtml}
+            <div style="display:inline-block;width:16px;height:16px;background:${pal.accent};transform:rotate(45deg);margin-bottom:14px;"></div>
+            <div style="font-size:13pt;font-weight:800;color:${pal.accent};margin-bottom:8px;">${esc(doc.subject)} • ${esc(doc.grade)}</div>
+            <div style="font-size:29pt;font-weight:900;color:${pal.primary};line-height:1.35;margin-bottom:12px;">${esc(doc.title)}</div>
+            ${doc.subtitle ? `<div style="font-size:12pt;color:#475569;font-weight:600;margin-bottom:16px;">${esc(doc.subtitle)}</div>` : ''}
+            <div style="font-size:15pt;font-weight:800;color:#1f2937;border-top:1.5px solid ${pal.border};padding-top:12px;display:inline-block;min-width:60%;">إعداد ${esc(doc.teacher)}</div>
+          </div>
+          <div style="width:100%;border-top:2px solid ${pal.primary};padding-top:10px;display:flex;justify-content:space-between;font-weight:700;font-size:10.5pt;color:#334155;">
+            <span>${year}</span>
+            <span dir="ltr" style="color:${pal.primary};">${contact}</span>
+          </div>
+        </div>`;
+        return `<section class="a4-page" style="${vars}font-family:${doc.font};${extraBg}">${renderFrame('double')}<div class="a4-content">${inner}</div></section>`;
+      }
+
+      if (doc.coverDesign === 'science') {
+        extraBg = patternCss('grid', pal.primary);
+        inner = `<div class="cv-wrap" style="padding:16mm 14mm;">
+          <div style="width:100%;display:flex;justify-content:space-between;align-items:center;border-bottom:2.5px solid ${pal.primary};padding-bottom:10px;">
+            <div style="text-align:right;"><div style="font-size:14pt;font-weight:900;color:${pal.primary};">${esc(doc.library)}</div><div style="font-size:10pt;color:#475569;font-weight:600;">${year}</div></div>
+            ${logoHtml}
+          </div>
+          <div style="width:100%;background:rgba(255,255,255,0.95);border-right:8px solid ${pal.primary};border-top:1.5px solid ${pal.border};border-bottom:1.5px solid ${pal.border};border-left:1.5px solid ${pal.border};padding:28px 22px;text-align:right;box-shadow:0 8px 24px rgba(15,23,42,0.08);">
+            <span style="background:${pal.primary};color:#fff;padding:3px 14px;border-radius:4px;font-size:11.5pt;font-weight:800;">${esc(doc.subject)} | ${esc(doc.grade)}</span>
+            <div style="font-size:30pt;font-weight:900;color:${pal.primary};line-height:1.3;margin:14px 0 10px;">${esc(doc.title)}</div>
+            ${doc.subtitle ? `<div style="font-size:12.5pt;color:#475569;font-weight:600;margin-bottom:16px;">${esc(doc.subtitle)}</div>` : ''}
+            <div style="font-size:15pt;font-weight:800;color:#0f172a;">إعداد: <span style="color:${pal.accent};">${esc(doc.teacher)}</span></div>
+          </div>
+          <div style="width:100%;display:flex;justify-content:space-between;align-items:center;border-top:2px solid ${pal.primary};padding-top:10px;font-weight:700;font-size:10.5pt;">
+            <span style="color:#475569;">${esc(doc.footerNote)}</span>
+            <span dir="ltr" style="color:${pal.primary};">${contact}</span>
+          </div>
+        </div>`;
+        return `<section class="a4-page" style="${vars}font-family:${doc.font};${extraBg}">${renderFrame('corners')}<div class="a4-content">${inner}</div></section>`;
+      }
+
+      if (doc.coverDesign === 'eco') {
+        inner = `<div class="cv-wrap" style="padding:18mm 16mm;">
+          <div style="width:100%;border-bottom:2px solid #111;padding-bottom:10px;font-weight:900;font-size:15pt;color:#111;">${esc(doc.library)} — ${year}</div>
+          <div style="width:100%;border:2.5px solid #111;padding:30px 18px;">
+            ${logoHtml}
+            <div style="font-size:13pt;font-weight:800;color:#374151;margin-bottom:10px;">${esc(doc.subject)} — ${esc(doc.grade)}</div>
+            <div style="font-size:30pt;font-weight:900;color:#000;line-height:1.3;margin-bottom:14px;">${esc(doc.title)}</div>
+            ${doc.subtitle ? `<div style="font-size:12pt;color:#374151;margin-bottom:16px;">${esc(doc.subtitle)}</div>` : ''}
+            <div style="font-size:15pt;font-weight:800;color:#000;">إعداد ${esc(doc.teacher)}</div>
+          </div>
+          <div style="width:100%;border-top:2px solid #111;padding-top:10px;display:flex;justify-content:space-between;font-weight:700;font-size:10.5pt;color:#111;">
+            <span>${esc(doc.footerNote)}</span>
+            <span dir="ltr">${contact}</span>
+          </div>
+        </div>`;
+        return `<section class="a4-page" style="--mz-primary:#111827;--mz-accent:#374151;--mz-soft:#f3f4f6;--mz-border:#9ca3af;font-family:${doc.font};">${renderFrame('double')}<div class="a4-content">${inner}</div></section>`;
+      }
+
+      // Default: academic
+      inner = `<div class="cv-wrap" style="padding:16mm ${gRight}mm 16mm ${m}mm;">
+        <div style="width:100%;background:${pal.primary};color:#fff;padding:14px 20px;border-radius:10px;border-bottom:5px solid ${pal.accent};">
+          <div style="font-size:16pt;font-weight:800;">${esc(doc.library)}</div>
+          <div style="font-size:10.5pt;opacity:0.92;margin-top:3px;">${year}</div>
+        </div>
+        <div style="width:100%;border:2.2px solid ${pal.primary};border-radius:14px;padding:28px 20px;background:${pal.soft};">
+          ${logoHtml}
+          <div><span style="display:inline-block;background:${pal.accent};color:#fff;padding:4px 18px;border-radius:999px;font-weight:800;font-size:12.5pt;margin-bottom:14px;">${esc(doc.subject)} — ${esc(doc.grade)}</span></div>
+          <div style="font-size:29pt;font-weight:900;color:${pal.primary};line-height:1.35;margin-bottom:12px;">${esc(doc.title)}</div>
+          ${doc.subtitle ? `<div style="font-size:12pt;color:#475569;font-weight:600;margin-bottom:14px;">${esc(doc.subtitle)}</div>` : ''}
+          <div style="width:88px;height:4px;background:${pal.accent};margin:0 auto 14px;border-radius:999px;"></div>
+          <div style="font-size:15pt;font-weight:800;color:#111827;">إعداد ${esc(doc.teacher)}</div>
+        </div>
+        <div style="width:100%;border-top:2px solid ${pal.primary};padding-top:10px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:10.5pt;color:#334155;">
+          <span>${esc(doc.footerNote)}</span>
+          <span dir="ltr" style="color:${pal.primary};">${contact}</span>
+        </div>
+      </div>`;
+      return `<section class="a4-page" style="${vars}font-family:${doc.font};">${renderFrame('double')}${renderWatermark(doc)}<div class="a4-content">${inner}</div></section>`;
+    }
+
+    /* ═══════════════════════════════════════════
+       6. Render Single Malzama Block (Preview)
+       ═══════════════════════════════════════════ */
+    function renderBlockHtml(b, doc, pal, qNum) {
+      const bw = pal.isBw ? ' mb-bw' : '';
+      const nm = doc.numerals;
+      const h1St = doc.style === 'classic' ? ' st-classic' : doc.style === 'minimal' ? ' st-minimal' : '';
+      const f = (t, skip = false) => fmtInline(t, nm, skip);
+
+      switch (b.type) {
+        case 'h1':
+          return `<div class="mb-item mb-h1${h1St}"><span>${f(b.text || '')}</span>${b.tag ? `<span class="mb-h1-tag">${f(b.tag)}</span>` : ''}</div>`;
+        case 'h2':
+          return `<div class="mb-item mb-h2">${f(b.text || '')}</div>`;
+        case 'p':
+          return `<p class="mb-item mb-p">${f(b.text || '')}</p>`;
+        case 'def':
+          return `<div class="mb-item mb-box mb-def${bw}"><span class="mb-badge">تعريف</span>${f(b.text || '')}</div>`;
+        case 'note':
+          return `<div class="mb-item mb-box mb-note${bw}"><span class="mb-badge">${esc(b.label || 'ملاحظة')}</span>${f(b.text || '')}</div>`;
+        case 'why':
+          return `<div class="mb-item mb-box mb-why${bw}">
+            <div class="mb-q"><span class="mb-badge">علّل</span>${f(b.q || '')}</div>
+            ${doc.showAnswers ? (b.a ? `<div class="mb-a"><span class="mb-a-lbl">ج/</span>${f(b.a)}</div>` : '') : `<div class="mb-a-blank"></div><div class="mb-a-blank"></div>`}
+          </div>`;
+        case 'qa': {
+          const qBadge = doc.autoNum ? `س${convertNums(qNum, nm)}` : 'س';
+          return `<div class="mb-item mb-box${bw}" style="border-right:3.5px solid var(--mz-primary);">
+            ${b.mark ? `<span class="mb-mark">${f(b.mark)}</span>` : ''}
+            <div class="mb-q"><span class="mb-badge">${qBadge}</span>${f(b.q || '')}</div>
+            ${doc.showAnswers ? (b.a ? `<div class="mb-a"><span class="mb-a-lbl">ج/</span>${f(b.a)}</div>` : '') : `<div class="mb-a-blank"></div><div class="mb-a-blank"></div>`}
+          </div>`;
+        }
+        case 'min': {
+          const badge = doc.autoNum ? `وزاري ${convertNums(qNum, nm)}` : 'وزاري';
+          const extra = b.badge ? ` • ${f(b.badge)}` : '';
+          return `<div class="mb-item mb-box mb-min${bw}">
+            <div class="mb-q"><span class="mb-badge">${badge}${extra}</span>${f(b.q || '')}</div>
+            ${doc.showAnswers ? (b.a ? `<div class="mb-a" style="border-right-color:var(--mz-accent);"><span class="mb-a-lbl">ج/</span>${f(b.a)}</div>` : '') : `<div class="mb-a-blank"></div><div class="mb-a-blank"></div>`}
+          </div>`;
+        }
+        case 'formula':
+          return `<div class="mb-item mb-formula">
+            ${b.label ? `<div style="font-size:0.86em;font-weight:800;color:var(--mz-primary);">${f(b.label)}</div>` : ''}
+            <div class="mb-math">${esc(b.math || '')}</div>
+            ${b.note ? `<div style="font-size:0.8em;color:#475569;margin-top:2px;">${f(b.note)}</div>` : ''}
+          </div>`;
+        case 'example': {
+          const steps = (b.steps || '').split('\n').filter(Boolean);
+          const isLtrStep = s => /[A-Za-z0-9=+\-×÷√/]/.test(s) && !/[\u0600-\u06FF]/.test(s);
+          return `<div class="mb-item mb-box mb-example${bw}">
+            <div><span class="mb-badge">مثال محلول</span><b>${f(b.q || '')}</b></div>
+            ${doc.showAnswers ? `
+              ${steps.map(s => isLtrStep(s)
+                ? `<div dir="ltr" style="unicode-bidi:isolate;text-align:center;font-family:'Cambria Math','Times New Roman',serif;font-weight:700;margin-top:3px;">${esc(s)}</div>`
+                : `<div style="padding-right:10px;margin-top:2px;">• ${f(s, true)}</div>`).join('')}
+              ${b.answer ? `<div style="margin-top:4px;font-weight:800;color:var(--mz-primary);border-top:1px dashed var(--mz-border);padding-top:3px;text-align:center;" dir="ltr">Result: ${esc(b.answer)}</div>` : ''}
+            ` : `<div class="mb-a-blank"></div><div class="mb-a-blank"></div><div class="mb-a-blank"></div>`}
+          </div>`;
+        }
+        case 'en':
+          return `<div class="mb-item mb-en">${f(b.text || '', true)}</div>`;
+        case 'verse': {
+          const t = b.text || '';
+          const body = t.includes('||')
+            ? `<div class="mb-verse-split"><div>${f(t.split('||')[0].trim())}</div><div>${f(t.split('||')[1].trim())}</div></div>`
+            : `<div>${f(t)}</div>`;
+          return `<div class="mb-item mb-verse">${body}${b.source ? `<div style="font-size:0.72em;color:#475569;margin-top:3px;font-family:'Segoe UI',Tahoma,sans-serif;">— ${f(b.source)} —</div>` : ''}</div>`;
+        }
+        case 'table': {
+          const rows = b.rows || [];
+          if (!rows.length) return '';
+          const [head, ...body] = rows;
+          const isLtrCell = c => /[A-Za-z]/.test(String(c)) && !/[\u0600-\u06FF]/.test(String(c));
+          return `<div class="mb-item"><table class="mb-table">
+            <thead><tr>${head.map(c => `<th${isLtrCell(c) ? ' dir="ltr"' : ''}>${f(c, isLtrCell(c))}</th>`).join('')}</tr></thead>
+            <tbody>${body.map(r => `<tr>${r.map(c => isLtrCell(c)
+              ? `<td dir="ltr" style="unicode-bidi:isolate;text-align:center;">${f(c, true)}</td>`
+              : `<td>${f(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+          </table></div>`;
+        }
+        case 'list':
+          return `<ul class="mb-item mb-list">${(b.items || []).map(it => `<li>${f(it)}</li>`).join('')}</ul>`;
+        case 'image':
+          if (!b.src) return `<div class="mb-item mb-box" style="text-align:center;border-style:dashed;color:#64748b;">[مكان الصورة: ${esc(b.caption || 'ارفع صورة من المحرر')}]</div>`;
+          return `<div class="mb-item mb-figure"><img src="${b.src}" style="width:${b.width || 70}%;" alt="" />${b.caption ? `<div class="mb-caption">${f(b.caption)}</div>` : ''}</div>`;
+        default:
+          return '';
+      }
+    }
+
+    /* ═══════════════════════════════════════════
+       7. TRUE Auto-Pagination Engine + Real TOC
+       ═══════════════════════════════════════════ */
+    function renderAllPages() {
+      const doc = activeDoc();
+      const pal = PALETTES[doc.palette] || PALETTES.navy;
+      const vars = `--mz-primary:${pal.primary};--mz-accent:${pal.accent};--mz-soft:${pal.soft};--mz-border:${pal.border};--mz-gap:${doc.gap}px;`;
+
+      // Convert mm to px at 96dpi
+      const MM = 3.7795275591;
+      const m = Number(doc.margin) || 13;
+      const g = Number(doc.gutter) || 0;
+      const innerW = (210 - m * 2 - g) * MM;
+      // Reserve realistic header/footer height (~52px) + safety padding
+      const availH = (297 - m * 2) * MM - 62;
+
+      const stage = $('measureStage');
+      stage.style.cssText = `${vars}position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none;background:#fff;direction:rtl;text-align:right;font-family:${doc.font};font-size:${doc.fontSize}pt;line-height:${doc.lineHeight};width:${innerW}px;`;
+
+      // Pre-render & measure every block
+      let qCounter = 0;
+      const items = [];
+      for (const b of doc.blocks) {
+        if (b.type === 'pagebreak') { items.push({ break: true }); continue; }
+        if (b.type === 'qa' || b.type === 'min') qCounter++;
+        const html = renderBlockHtml(b, doc, pal, qCounter);
+        if (!html) continue;
+        const wrap = document.createElement('div');
+        wrap.innerHTML = html;
+        stage.innerHTML = '';
+        stage.appendChild(wrap);
+        const h = wrap.getBoundingClientRect().height;
+        items.push({ b, html, h: Math.max(h, 12) });
+      }
+      stage.innerHTML = '';
+
+      // Pack into real A4 pages
+      const pages = []; // each page: { mode: 'single'|'two', cols: [[items],[items]] | items: [...] }
+      const tocEntries = [];
+
+      if (!doc.twoCol) {
+        let cur = [];
+        let curH = 0;
+        for (const it of items) {
+          if (it.break) {
+            if (cur.length) { pages.push({ mode: 'single', items: cur }); cur = []; curH = 0; }
+            continue;
+          }
+          if (cur.length && curH + it.h > availH) {
+            pages.push({ mode: 'single', items: cur });
+            cur = []; curH = 0;
+          }
+          cur.push(it);
+          curH += it.h;
+          if (it.b.type === 'h1' || it.b.type === 'h2') {
+            tocEntries.push({ type: it.b.type, text: it.b.text || '', relPage: pages.length + 1 });
+          }
+        }
+        if (cur.length) pages.push({ mode: 'single', items: cur });
+      } else {
+        // Smart 2-column packing: full-width h1 spans top, body packs into col 1 then col 2!
+        const colW = (innerW - 22) / 2;
+        stage.style.width = `${colW}px`;
+        const colItems = items.map(it => {
+          if (it.break || it.b.type === 'h1') return it;
+          const wrap = document.createElement('div');
+          wrap.innerHTML = it.html;
+          stage.innerHTML = '';
+          stage.appendChild(wrap);
+          return Object.assign({}, it, { h: Math.max(wrap.getBoundingClientRect().height, 12) });
+        });
+        stage.innerHTML = '';
+
+        let cur = { mode: 'two', top: [], c1: [], c2: [], hTop: 0, h1: 0, h2: 0 };
+        const flush = () => {
+          if (cur.top.length || cur.c1.length || cur.c2.length) pages.push(cur);
+          cur = { mode: 'two', top: [], c1: [], c2: [], hTop: 0, h1: 0, h2: 0 };
+        };
+        for (const it of colItems) {
+          if (it.break) { flush(); continue; }
+          if (it.b.type === 'h1') {
+            if (cur.c1.length || cur.c2.length) flush();
+            cur.top.push(it); cur.hTop += it.h;
+            tocEntries.push({ type: 'h1', text: it.b.text || '', relPage: pages.length + 1 });
+            continue;
+          }
+          const colMax = Math.max(80, availH - cur.hTop);
+          if (cur.h1 + it.h <= colMax || (!cur.c1.length && !cur.c2.length)) {
+            cur.c1.push(it); cur.h1 += it.h;
+          } else if (cur.h2 + it.h <= colMax || !cur.c2.length) {
+            cur.c2.push(it); cur.h2 += it.h;
+          } else {
+            flush();
+            cur.c1.push(it); cur.h1 += it.h;
+          }
+          if (it.b.type === 'h2') {
+            tocEntries.push({ type: 'h2', text: it.b.text || '', relPage: pages.length + 1 });
+          }
+        }
+        flush();
+      }
+
+      if (!pages.length) {
+        pages.push({ mode: 'single', items: [{ html: '<div class="mb-item mb-box" style="text-align:center;color:#64748b;">أضف عناصر من المحرر لتظهر معاينة صفحات A4 هنا تلقائياً...</div>' }] });
+      }
+
+      const hasToc = doc.showToc && tocEntries.length > 0;
+      const tocPagesCount = hasToc ? Math.max(1, Math.ceil(tocEntries.length / 26)) : 0;
+      const contentOffset = (doc.showCover ? 1 : 0) + tocPagesCount;
+      const totalPages = contentOffset + pages.length;
+
+      lastTocPages = tocEntries.map(e => ({ type: e.type, text: e.text, page: e.relPage + tocPagesCount }));
+      lastPaginated = pages;
+
+      const sheetHtmls = [];
+
+      // 1) Cover page
+      if (doc.showCover) {
+        sheetHtmls.push(renderCoverPage(doc, pal));
+      }
+
+      // Helper for mirrored binding margins (duplex / spiral printing!)
+      const sheetPadding = absPageIdx => {
+        const isOdd = (absPageIdx % 2) === 1;
+        const pRight = isOdd ? m + g : m;
+        const pLeft = isOdd ? m : m + g;
+        return `padding:${m}mm ${pRight}mm ${m}mm ${pLeft}mm;`;
+      };
+
+      const renderHdr = () => `<header class="mz-header">
+        <span>${doc.showHdrLogo && doc.logo ? `<img src="${doc.logo}" class="mz-hdr-logo" alt="" /> ` : ''}${esc(doc.subject)} | ${esc(doc.grade)}</span>
+        <span>${esc(doc.title)}</span>
+        <span>${esc(doc.teacher)}</span>
+      </header>`;
+
+      const renderFtr = num => `<footer class="mz-footer">
+        <span>${esc(doc.library)}</span>
+        <span class="mz-pg-pill">صفحة ${convertNums(num, doc.numerals)} من ${convertNums(pages.length + tocPagesCount, doc.numerals)}</span>
+        <span dir="ltr">${esc(doc.contact)}</span>
+      </footer>`;
+
+      // 2) Auto Table of Contents
+      if (hasToc) {
+        for (let tp = 0; tp < tocPagesCount; tp++) {
+          const slice = lastTocPages.slice(tp * 26, (tp + 1) * 26);
+          const absIdx = (doc.showCover ? 1 : 0) + tp + 1;
+          const rowsHtml = slice.map(e => `<div class="toc-row toc-${e.type}">
+            <span>${esc(e.text)}</span><span class="toc-dots"></span><span class="toc-pg">${convertNums(e.page, doc.numerals)}</span>
+          </div>`).join('');
+          sheetHtmls.push(`<section class="a4-page" style="${vars}font-family:${doc.font};font-size:${doc.fontSize}pt;line-height:1.5;${patternCss(doc.pattern, pal.primary)}">
+            ${renderFrame(doc.frame)}${renderWatermark(doc)}
+            <div class="a4-content" style="${sheetPadding(absIdx)}">
+              ${renderHdr()}
+              <div class="mz-body">
+                <div class="toc-title">فهرس المحتويات</div>
+                ${rowsHtml}
+              </div>
+              ${renderFtr(tp + 1)}
+            </div>
+          </section>`);
+        }
+      }
+
+      // 3) Content Pages
+      pages.forEach((pg, idx) => {
+        const displayNum = tocPagesCount + idx + 1;
+        const absIdx = contentOffset + idx + 1;
+        let bodyInner = '';
+        if (pg.mode === 'two') {
+          bodyInner = `${pg.top.map(x => x.html).join('')}
+            <div class="mz-cols-grid">
+              <div class="mz-col-rule">${pg.c1.map(x => x.html).join('')}</div>
+              <div>${pg.c2.map(x => x.html).join('')}</div>
+            </div>`;
+        } else {
+          bodyInner = pg.items.map(x => x.html).join('');
+        }
+        sheetHtmls.push(`<section class="a4-page" style="${vars}font-family:${doc.font};font-size:${doc.fontSize}pt;line-height:${doc.lineHeight};${patternCss(doc.pattern, pal.primary)}">
+          ${renderFrame(doc.frame)}${renderWatermark(doc)}
+          <div class="a4-content" style="${sheetPadding(absIdx)}">
+            ${renderHdr()}
+            <div class="mz-body">${bodyInner}</div>
+            ${renderFtr(displayNum)}
+          </div>
+        </section>`);
+      });
+
+      const wrap = $('pagesWrap');
+      wrap.innerHTML = sheetHtmls.join('');
+      applyZoom();
+
+      // Update badges & stats
+      const nLbl = `${convertNums(totalPages, doc.numerals)} ${totalPages === 1 ? 'صفحة' : 'صفحات'} A4`;
+      $('pageCountBadge').textContent = nLbl;
+      $('mobPreviewBtn').textContent = `المعاينة (${totalPages})`;
+      $('gutterBadge').style.display = doc.gutter > 0 ? 'inline-flex' : 'none';
+      $('chipAnswers').textContent = doc.showAnswers ? 'نسخة الأستاذ' : 'نسخة الطالب (بدون حل)';
+      $('chipAnswers').classList.toggle('btn-active', !doc.showAnswers);
+      $('chipBw').classList.toggle('btn-active', doc.palette === 'bw');
+      $('activeProjectLabel').textContent = `${doc.title || 'ملزمة بدون عنوان'} • ${totalPages} ص`;
+
+      renderStats(totalPages);
+    }
+
+    function applyZoom() {
+      const wrap = $('pagesWrap');
+      wrap.style.transform = `scale(${store.zoom / 100})`;
+      $('rngZoom').value = String(store.zoom);
+      $('lblZoom').textContent = `${store.zoom}%`;
+    }
+
+    function fitZoom() {
+      const sc = $('previewScroll');
+      if (!sc || !sc.clientWidth) return;
+      const avail = sc.clientWidth - 68;
+      const z = Math.max(35, Math.min(115, Math.floor((avail / 794) * 100 / 5) * 5));
+      store.zoom = z;
+      applyZoom();
+      scheduleSave();
+    }
+
+    function renderStats(totalPages) {
+      const doc = activeDoc();
+      const chaps = doc.blocks.filter(b => b.type === 'h1').length;
+      const qs = doc.blocks.filter(b => ['qa', 'min', 'why'].includes(b.type)).length;
+      const tbls = doc.blocks.filter(b => b.type === 'table').length;
+      const imgs = doc.blocks.filter(b => b.type === 'image' && b.src).length;
+      const words = doc.blocks.reduce((acc, b) => {
+        const s = [b.text, b.q, b.a, b.steps, b.note, b.caption, ...(b.items || []), ...(b.rows || []).flat()].filter(Boolean).join(' ');
+        return acc + (s.trim().match(/\S+/g) || []).length;
+      }, 0);
+      $('statsGrid').innerHTML = [
+        ['الصفحات', totalPages], ['الفصول', chaps], ['الأسئلة', qs],
+        ['الجداول', tbls], ['الصور', imgs], ['الكلمات', words]
+      ].map(([l, v]) => `<div style="background:var(--ui-card);border:1px solid var(--ui-border-soft);border-radius:8px;padding:7px;text-align:center;">
+        <div style="font-size:15px;font-weight:900;color:var(--ui-primary);">${v}</div>
+        <div style="font-size:10.5px;color:var(--ui-muted);font-weight:700;">${l}</div>
+      </div>`).join('');
+    }
+
+    /* ═══════════════════════════════════════════
+       8. Visual Block Cards Editor
+       ═══════════════════════════════════════════ */
+    function newBlock(type) {
+      const id = uid();
+      switch (type) {
+        case 'h1': return { id, type, text: 'عنوان فصل جديد', tag: '', collapsed: false };
+        case 'h2': return { id, type, text: 'عنوان فرعي', collapsed: false };
+        case 'def': return { id, type, text: '', collapsed: false };
+        case 'note': return { id, type, label: 'ملاحظة', text: '', collapsed: false };
+        case 'why': return { id, type, q: '', a: '', collapsed: false };
+        case 'qa': return { id, type, mark: '', q: '', a: '', collapsed: false };
+        case 'min': return { id, type, badge: 'دور أول 2025', q: '', a: '', collapsed: false };
+        case 'formula': return { id, type, label: 'اسم القانون', math: 'F = m × a', note: '', collapsed: false };
+        case 'example': return { id, type, q: '', steps: '', answer: '', collapsed: false };
+        case 'en': return { id, type, text: '', collapsed: false };
+        case 'verse': return { id, type, text: 'الشطر الأول || الشطر الثاني', source: '', collapsed: false };
+        case 'list': return { id, type, items: ['نقطة أولى', 'نقطة ثانية'], collapsed: false };
+        case 'table': return { id, type, rows: [['العنصر', 'الأول', 'الثاني'], ['صفة ١', '', '']], collapsed: false };
+        case 'image': return { id, type, src: '', caption: 'شكل توضيحي', width: 70, collapsed: false };
+        case 'pagebreak': return { id, type, collapsed: false };
+        default: return { id, type: 'p', text: '', collapsed: false };
+      }
+    }
+
+    function summarizeBlock(b) {
+      if (b.type === 'pagebreak') return 'فاصل صفحة جديد (A4)';
+      if (b.type === 'table') return `جدول ${(b.rows || []).length} صفوف`;
+      if (b.type === 'list') return `قائمة ${(b.items || []).length} نقاط`;
+      if (b.type === 'image') return b.src ? (b.caption || 'صورة مرفقة') : 'بدون صورة';
+      return (b.text || b.q || b.math || b.label || '').slice(0, 48) || '(فارغ)';
+    }
+
+    function renderBlocksEditor() {
+      const doc = activeDoc();
+      const list = $('blocksList');
+      list.innerHTML = '';
+
+      doc.blocks.forEach((b, idx) => {
+        const meta = TYPE_MAP[b.type] || TYPE_MAP.p;
+        const card = document.createElement('div');
+        card.className = 'blk-card';
+        card.style.setProperty('--blk-c', meta.color);
+
+        // Header
+        const head = document.createElement('div');
+        head.className = 'blk-head' + (b.collapsed ? ' collapsed' : '');
+
+        const sel = document.createElement('select');
+        sel.className = 'blk-type-sel';
+        BLOCK_TYPES.forEach(bt => {
+          const opt = document.createElement('option');
+          opt.value = bt.type; opt.textContent = bt.label;
+          if (bt.type === b.type) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener('change', () => {
+          snapshot();
+          const nb = newBlock(sel.value);
+          nb.id = b.id;
+          nb.text = b.text || b.q || nb.text || '';
+          if (['qa', 'min', 'why', 'example'].includes(nb.type) && !nb.q) nb.q = b.q || b.text || '';
+          if (b.a && ['qa', 'min', 'why'].includes(nb.type)) nb.a = b.a;
+          doc.blocks[idx] = nb;
+          renderBlocksEditor(); scheduleRender(); scheduleSave();
+        });
+        head.appendChild(sel);
+
+        if (b.collapsed) {
+          const sum = document.createElement('span');
+          sum.className = 'blk-summary';
+          sum.textContent = summarizeBlock(b);
+          head.appendChild(sum);
+        }
+
+        const acts = document.createElement('div');
+        acts.className = 'row';
+        acts.style.gap = '3px';
+        const mkBtn = (txt, title, fn, cls = '') => {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = `btn btn-xs ${cls}`;
+          btn.textContent = txt; btn.title = title;
+          btn.addEventListener('click', fn);
+          return btn;
+        };
+        acts.appendChild(mkBtn('↑', 'تحريك للأعلى', () => {
+          if (idx === 0) return;
+          snapshot();
+          [doc.blocks[idx - 1], doc.blocks[idx]] = [doc.blocks[idx], doc.blocks[idx - 1]];
+          renderBlocksEditor(); scheduleRender(); scheduleSave();
+        }));
+        acts.appendChild(mkBtn('↓', 'تحريك للأسفل', () => {
+          if (idx === doc.blocks.length - 1) return;
+          snapshot();
+          [doc.blocks[idx + 1], doc.blocks[idx]] = [doc.blocks[idx], doc.blocks[idx + 1]];
+          renderBlocksEditor(); scheduleRender(); scheduleSave();
+        }));
+        acts.appendChild(mkBtn('نسخ', 'تكرار العنصر', () => {
+          snapshot();
+          const cp = JSON.parse(JSON.stringify(b)); cp.id = uid();
+          doc.blocks.splice(idx + 1, 0, cp);
+          renderBlocksEditor(); scheduleRender(); scheduleSave();
+        }));
+        acts.appendChild(mkBtn(b.collapsed ? 'فتح' : 'طي', 'طي/فتح البطاقة', () => {
+          b.collapsed = !b.collapsed;
+          renderBlocksEditor();
+        }));
+        acts.appendChild(mkBtn('×', 'حذف', () => {
+          snapshot();
+          doc.blocks.splice(idx, 1);
+          renderBlocksEditor(); scheduleRender(); scheduleSave();
+        }, 'btn-danger'));
+        head.appendChild(acts);
+        card.appendChild(head);
+
+        // Body fields
+        const fields = document.createElement('div');
+        fields.className = 'blk-fields' + (b.collapsed ? ' hidden' : '');
+
+        const bindInput = (tag, value, placeholder, onChange, extra = {}) => {
+          const el = document.createElement(tag);
+          el.className = tag === 'textarea' ? 'textarea' : 'input';
+          el.value = value || '';
+          el.placeholder = placeholder;
+          if (tag === 'textarea') el.rows = extra.rows || 2;
+          if (extra.dir) el.dir = extra.dir;
+          if (extra.style) el.style.cssText = extra.style;
+          el.addEventListener('input', e => {
+            onChange(e.target.value);
+            scheduleRender(); scheduleSave();
+          });
+          el.addEventListener('blur', snapshot);
+          return el;
+        };
+
+        if (b.type === 'h1') {
+          const row = document.createElement('div');
+          row.className = 'row'; row.style.flexWrap = 'nowrap';
+          row.appendChild(bindInput('input', b.text, 'عنوان الفصل...', v => b.text = v, { style: 'flex:1;font-weight:700;' }));
+          row.appendChild(bindInput('input', b.tag, 'وسم (الفصل ١)', v => b.tag = v, { style: 'width:95px;' }));
+          fields.appendChild(row);
+        } else if (b.type === 'h2' || b.type === 'def' || b.type === 'p') {
+          fields.appendChild(bindInput(b.type === 'h2' ? 'input' : 'textarea', b.text,
+            b.type === 'h2' ? 'عنوان فرعي...' : b.type === 'def' ? 'اكتب نص التعريف...' : 'اكتب نص الفقرة...',
+            v => b.text = v, { rows: 2 }));
+        } else if (b.type === 'note') {
+          const row = document.createElement('div');
+          row.className = 'row'; row.style.flexWrap = 'nowrap';
+          const lblSel = document.createElement('select');
+          lblSel.className = 'select'; lblSel.style.width = '98px';
+          ['ملاحظة', 'ملاحظة ذهبية', 'فائدة', 'تنبيه', 'تذكّر'].forEach(l => {
+            const o = document.createElement('option'); o.value = l; o.textContent = l;
+            if ((b.label || 'ملاحظة') === l) o.selected = true;
+            lblSel.appendChild(o);
+          });
+          lblSel.addEventListener('change', () => { b.label = lblSel.value; scheduleRender(); scheduleSave(); });
+          row.appendChild(lblSel);
+          row.appendChild(bindInput('input', b.text, 'نص الملاحظة...', v => b.text = v, { style: 'flex:1;' }));
+          fields.appendChild(row);
+        } else if (b.type === 'why') {
+          fields.appendChild(bindInput('input', b.q, 'صيغة التعليل...', v => b.q = v));
+          fields.appendChild(bindInput('textarea', b.a, 'الجواب...', v => b.a = v, { rows: 2 }));
+        } else if (b.type === 'qa') {
+          const row = document.createElement('div'); row.className = 'row'; row.style.flexWrap = 'nowrap';
+          row.appendChild(bindInput('input', b.q, 'نص السؤال...', v => b.q = v, { style: 'flex:1;font-weight:700;' }));
+          row.appendChild(bindInput('input', b.mark, 'الدرجة', v => b.mark = v, { style: 'width:82px;' }));
+          fields.appendChild(row);
+          fields.appendChild(bindInput('textarea', b.a, 'الجواب النموذجي...', v => b.a = v, { rows: 2 }));
+        } else if (b.type === 'min') {
+          const row = document.createElement('div'); row.className = 'row'; row.style.flexWrap = 'nowrap';
+          row.appendChild(bindInput('input', b.badge, 'دور أول 2025', v => b.badge = v, { style: 'width:112px;' }));
+          row.appendChild(bindInput('input', b.q, 'نص السؤال الوزاري...', v => b.q = v, { style: 'flex:1;font-weight:700;' }));
+          fields.appendChild(row);
+          fields.appendChild(bindInput('textarea', b.a, 'الجواب النموذجي...', v => b.a = v, { rows: 2 }));
+        } else if (b.type === 'formula') {
+          fields.appendChild(bindInput('input', b.label, 'عنوان القانون (مثلاً: قانون نيوتن الثاني)', v => b.label = v));
+          fields.appendChild(bindInput('input', b.math, 'E = mc²', v => b.math = v, { dir: 'ltr', style: 'font-family:Georgia,serif;font-weight:700;text-align:center;' }));
+          fields.appendChild(bindInput('input', b.note, 'توضيح أو وحدة القياس (اختياري)', v => b.note = v));
+        } else if (b.type === 'example') {
+          fields.appendChild(bindInput('textarea', b.q, 'منطوق المثال...', v => b.q = v, { rows: 2 }));
+          fields.appendChild(bindInput('textarea', b.steps, 'خطوات الحل (كل خطوة بسطر)...', v => b.steps = v, { rows: 2 }));
+          fields.appendChild(bindInput('input', b.answer, 'الناتج النهائي (اختياري)', v => b.answer = v, { dir: 'ltr' }));
+        } else if (b.type === 'en') {
+          fields.appendChild(bindInput('textarea', b.text, 'Write English text or grammar rule here...', v => b.text = v, { rows: 3, dir: 'ltr' }));
+        } else if (b.type === 'verse') {
+          fields.appendChild(bindInput('input', b.text, 'الآية الكريمة أو الشطر الأول || الشطر الثاني', v => b.text = v));
+          fields.appendChild(bindInput('input', b.source, 'المصدر (اسم السورة أو الشاعر)', v => b.source = v));
+        } else if (b.type === 'list') {
+          fields.appendChild(bindInput('textarea', (b.items || []).join('\n'), 'كل نقطة في سطر مستقل...', v => {
+            b.items = v.split('\n').filter(x => x.trim() !== '');
+          }, { rows: 3 }));
+        } else if (b.type === 'table') {
+          b.rows = b.rows && b.rows.length ? b.rows : [['عمود ١', 'عمود ٢'], ['', '']];
+          const tbl = document.createElement('table'); tbl.className = 'tbl-editor';
+          b.rows.forEach((r, ri) => {
+            const tr = document.createElement('tr');
+            r.forEach((cell, ci) => {
+              const td = document.createElement(ri === 0 ? 'th' : 'td');
+              const inp = document.createElement('input');
+              inp.value = cell;
+              inp.placeholder = ri === 0 ? `رأس ${ci + 1}` : '...';
+              inp.addEventListener('input', e => { b.rows[ri][ci] = e.target.value; scheduleRender(); scheduleSave(); });
+              // Allow pasting tab-separated cells from Excel!
+              inp.addEventListener('paste', e => {
+                const txt = (e.clipboardData || window.clipboardData).getData('text');
+                if (txt.includes('\t') || txt.includes('\n')) {
+                  e.preventDefault();
+                  const pasted = txt.replace(/\r/g, '').trim().split('\n').map(row => row.split('\t').map(c => c.trim()));
+                  if (pasted.length) {
+                    snapshot();
+                    b.rows = pasted;
+                    renderBlocksEditor(); scheduleRender(); scheduleSave();
+                    toast('تم لصق الجدول من Excel/Word بنجاح!');
+                  }
+                }
+              });
+              td.appendChild(inp); tr.appendChild(td);
+            });
+            tbl.appendChild(tr);
+          });
+          fields.appendChild(tbl);
+          const ctrl = document.createElement('div'); ctrl.className = 'row';
+          ctrl.appendChild(mkBtn('+ صف', 'إضافة صف', () => { snapshot(); b.rows.push(Array(b.rows[0].length).fill('')); renderBlocksEditor(); scheduleRender(); scheduleSave(); }));
+          ctrl.appendChild(mkBtn('− صف', 'حذف آخر صف', () => { if (b.rows.length > 2) { snapshot(); b.rows.pop(); renderBlocksEditor(); scheduleRender(); scheduleSave(); } }));
+          ctrl.appendChild(mkBtn('+ عمود', 'إضافة عمود', () => { snapshot(); b.rows.forEach((r, i) => r.push(i === 0 ? `عمود ${r.length + 1}` : '')); renderBlocksEditor(); scheduleRender(); scheduleSave(); }));
+          ctrl.appendChild(mkBtn('− عمود', 'حذف آخر عمود', () => { if (b.rows[0].length > 2) { snapshot(); b.rows.forEach(r => r.pop()); renderBlocksEditor(); scheduleRender(); scheduleSave(); } }));
+          fields.appendChild(ctrl);
+        } else if (b.type === 'image') {
+          const row = document.createElement('div'); row.className = 'row';
+          const upLbl = document.createElement('label'); upLbl.className = 'btn btn-sm'; upLbl.style.cursor = 'pointer';
+          upLbl.textContent = b.src ? 'تغيير الصورة' : 'رفع صورة';
+          const finp = document.createElement('input'); finp.type = 'file'; finp.accept = 'image/*'; finp.style.display = 'none';
+          finp.addEventListener('change', e => {
+            const file = e.target.files?.[0]; if (!file) return;
+            const rd = new FileReader();
+            rd.onload = () => compressImage(String(rd.result), 1100, url => {
+              snapshot(); b.src = url;
+              renderBlocksEditor(); scheduleRender(); scheduleSave();
+              toast('تم ضغط وإدراج الصورة بنجاح');
+            });
+            rd.readAsDataURL(file);
+          });
+          upLbl.appendChild(finp); row.appendChild(upLbl);
+          if (b.src) {
+            const th = document.createElement('img');
+            th.src = b.src; th.style.cssText = 'height:34px;border-radius:4px;border:1px solid var(--ui-border);';
+            row.appendChild(th);
+          }
+          fields.appendChild(row);
+          fields.appendChild(bindInput('input', b.caption, 'تسمية الصورة (مثلاً: الشكل ١ — تركيب الخلية)', v => b.caption = v));
+          const wr = document.createElement('div'); wr.className = 'row';
+          const wl = document.createElement('span'); wl.style.fontSize = '11px'; wl.textContent = `العرض: ${b.width || 70}%`;
+          const rng = document.createElement('input'); rng.type = 'range'; rng.min = '30'; rng.max = '100'; rng.step = '5';
+          rng.value = String(b.width || 70); rng.style.cssText = 'flex:1;accent-color:var(--ui-primary);';
+          rng.addEventListener('input', e => { b.width = Number(e.target.value); wl.textContent = `العرض: ${b.width}%`; scheduleRender(); scheduleSave(); });
+          wr.appendChild(wl); wr.appendChild(rng); fields.appendChild(wr);
+        } else if (b.type === 'pagebreak') {
+          const d = document.createElement('div');
+          d.style.cssText = 'text-align:center;font-size:11px;color:var(--ui-muted);border-top:1px dashed var(--ui-border);padding-top:4px;';
+          d.textContent = 'ينتقل المحتوى بعد هذا الخط إلى صفحة A4 جديدة';
+          fields.appendChild(d);
+        }
+
+        card.appendChild(fields);
+        list.appendChild(card);
+      });
+    }
+
+    /* ═══════════════════════════════════════════
+       9. Word (.doc) & Copy Rich HTML Export
+       ═══════════════════════════════════════════ */
+    function buildWordDoc() {
+      const doc = activeDoc();
+      const pal = PALETTES[doc.palette] || PALETTES.navy;
+      const nm = doc.numerals;
+      const f = (t, skip = false) => fmtInline(t, nm, skip);
+
+      const blockWord = (b, qNum) => {
+        switch (b.type) {
+          case 'h1':
+            return `<table width="100%" cellpadding="7" cellspacing="0" style="border-collapse:collapse;margin:10pt 0 6pt;"><tr><td style="background:${doc.style === 'classic' ? pal.soft : doc.style === 'minimal' ? '#ffffff' : pal.primary};color:${doc.style === 'modern' ? '#ffffff' : pal.primary};font-weight:bold;font-size:${doc.fontSize + 2}pt;border-bottom:3pt solid ${pal.accent};">${f(b.text || '')}${b.tag ? ` — ${f(b.tag)}` : ''}</td></tr></table>`;
+          case 'h2':
+            return `<p style="font-weight:bold;color:${pal.primary};background:${pal.soft};border-right:4pt solid ${pal.accent};padding:3pt 8pt;margin:8pt 0 4pt;">${f(b.text || '')}</p>`;
+          case 'def':
+            return `<table width="100%" cellpadding="7" cellspacing="0" style="border-collapse:collapse;margin:5pt 0;"><tr><td style="background:${pal.soft};border:1pt solid ${pal.border};border-right:4pt solid ${pal.primary};"><b style="color:${pal.primary};">تعريف: </b>${f(b.text || '')}</td></tr></table>`;
+          case 'note':
+            return `<table width="100%" cellpadding="7" cellspacing="0" style="border-collapse:collapse;margin:5pt 0;"><tr><td style="background:${pal.isBw ? '#f3f4f6' : '#fffbeb'};border:1pt solid ${pal.isBw ? '#111827' : '#f59e0b'};border-right:4pt solid ${pal.isBw ? '#111827' : '#d97706'};"><b style="color:${pal.isBw ? '#111827' : '#b45309'};">${esc(b.label || 'ملاحظة')}: </b>${f(b.text || '')}</td></tr></table>`;
+          case 'why':
+            return `<table width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse;margin:5pt 0;"><tr><td style="background:#f8fafc;border:1pt solid ${pal.border};border-right:4pt solid ${pal.accent};"><div style="font-weight:bold;color:${pal.primary};">علّل: ${f(b.q || '')}</div>${doc.showAnswers && b.a ? `<div><b style="color:${pal.accent};">ج/ </b>${f(b.a)}</div>` : '<br/>'}</td></tr></table>`;
+          case 'qa': {
+            const lbl = doc.autoNum ? `س${convertNums(qNum, nm)}` : 'س';
+            return `<table width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse;margin:5pt 0;"><tr><td style="background:#ffffff;border:1pt solid ${pal.border};border-right:3.5pt solid ${pal.primary};"><div style="font-weight:bold;color:${pal.primary};">[${lbl}] ${f(b.q || '')}${b.mark ? ` (${f(b.mark)})` : ''}</div>${doc.showAnswers && b.a ? `<div><b style="color:${pal.accent};">ج/ </b>${f(b.a)}</div>` : '<br/>'}</td></tr></table>`;
+          }
+          case 'min': {
+            const lbl = doc.autoNum ? `وزاري ${convertNums(qNum, nm)}` : 'وزاري';
+            return `<table width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse;margin:5pt 0;"><tr><td style="background:${pal.isBw ? '#f9fafb' : '#fefce8'};border:1.5pt solid ${pal.accent};"><div style="font-weight:bold;color:${pal.primary};">(${lbl}${b.badge ? ' - ' + f(b.badge) : ''}) ${f(b.q || '')}</div>${doc.showAnswers && b.a ? `<div><b style="color:${pal.accent};">ج/ </b>${f(b.a)}</div>` : '<br/>'}</td></tr></table>`;
+          }
+          case 'formula':
+            return `<table width="100%" cellpadding="7" cellspacing="0" style="border-collapse:collapse;margin:5pt 0;"><tr><td align="center" style="background:#f8fafc;border:1.5pt solid ${pal.primary};">${b.label ? `<div style="font-weight:bold;color:${pal.primary};">${f(b.label)}</div>` : ''}<div dir="ltr" style="font-family:'Times New Roman',serif;font-weight:bold;font-size:${doc.fontSize + 2}pt;">${esc(b.math || '')}</div>${b.note ? `<div style="font-size:9pt;color:#475569;">${f(b.note)}</div>` : ''}</td></tr></table>`;
+          case 'example': {
+            const steps = (b.steps || '').split('\n').filter(Boolean);
+            const isLtrStep = s => /[A-Za-z0-9=+\-×÷√/]/.test(s) && !/[\u0600-\u06FF]/.test(s);
+            const stepsWord = steps.map(s => isLtrStep(s)
+              ? `<div dir="ltr" align="center" style="font-family:'Times New Roman',serif;font-weight:bold;margin:2pt 0;">${esc(s)}</div>`
+              : `<div>• ${f(s, true)}</div>`).join('');
+            return `<table width="100%" cellpadding="7" cellspacing="0" style="border-collapse:collapse;margin:5pt 0;"><tr><td style="background:${pal.isBw ? '#f9fafb' : '#f0fdf4'};border:1pt solid ${pal.isBw ? '#374151' : '#86efac'};border-right:4pt solid ${pal.isBw ? '#111827' : '#16a34a'};"><b style="color:${pal.isBw ? '#111827' : '#15803d'};">مثال محلول: </b>${f(b.q || '')}${doc.showAnswers ? `${stepsWord}${b.answer ? `<div dir="ltr" align="center" style="font-weight:bold;color:${pal.primary};border-top:1pt dashed ${pal.border};padding-top:2pt;">Result: ${esc(b.answer)}</div>` : ''}` : '<br/><br/>'}</td></tr></table>`;
+          }
+          case 'en':
+            return `<table width="100%" cellpadding="7" cellspacing="0" style="border-collapse:collapse;margin:5pt 0;"><tr><td dir="ltr" align="left" style="background:#f8fafc;border:1pt solid ${pal.border};border-left:4pt solid ${pal.primary};font-family:Calibri,Arial,sans-serif;">${f(b.text || '', true)}</td></tr></table>`;
+          case 'verse':
+            return `<table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;margin:6pt 0;"><tr><td align="center" style="background:${pal.soft};border-top:2pt solid ${pal.primary};border-bottom:2pt solid ${pal.primary};font-weight:bold;color:${pal.primary};font-size:${doc.fontSize + 1}pt;">${f((b.text || '').replace('||', '   —   '))}${b.source ? `<br/><span style="font-size:9pt;color:#475569;">(${f(b.source)})</span>` : ''}</td></tr></table>`;
+          case 'table': {
+            const rows = b.rows || []; if (!rows.length) return '';
+            const [head, ...body] = rows;
+            const isLtrCell = c => /[A-Za-z]/.test(String(c)) && !/[\u0600-\u06FF]/.test(String(c));
+            return `<table width="100%" cellpadding="5" cellspacing="0" style="border-collapse:collapse;margin:6pt 0;"><tr>${head.map(c => `<th${isLtrCell(c) ? ' dir="ltr"' : ''} style="background:${pal.primary};color:#ffffff;border:1pt solid ${pal.primary};">${f(c, isLtrCell(c))}</th>`).join('')}</tr>${body.map((r, ri) => `<tr>${r.map(c => `<td${isLtrCell(c) ? ' dir="ltr" align="center"' : ''} style="border:1pt solid ${pal.border};background:${ri % 2 === 1 ? pal.soft : '#ffffff'};">${f(c, isLtrCell(c))}</td>`).join('')}</tr>`).join('')}</table>`;
+          }
+          case 'list':
+            return `<ul style="margin:4pt 18pt 6pt 0;">${(b.items || []).map(it => `<li>${f(it)}</li>`).join('')}</ul>`;
+          case 'image':
+            return b.src ? `<p style="text-align:center;margin:6pt 0;"><img src="${b.src}" style="width:${b.width || 70}%;max-width:100%;" /><br/><span style="font-size:9pt;color:#475569;"><b>${f(b.caption || '')}</b></span></p>` : '';
+          case 'pagebreak':
+            return '<br clear="all" style="page-break-before:always;" />';
+          default:
+            return `<p style="margin:4pt 0;text-align:justify;">${f(b.text || '')}</p>`;
+        }
+      };
+
+      let body = '';
+      if (doc.showCover) {
+        body += `<table width="100%" cellpadding="18" cellspacing="0" style="border:2.5pt solid ${pal.primary};text-align:center;margin-top:16pt;">
+          <tr><td style="background:${pal.primary};color:#ffffff;font-size:17pt;font-weight:bold;">${esc(doc.library)}<br/><span style="font-size:10.5pt;font-weight:normal;">${esc(convertNums(doc.year, nm))}</span></td></tr>
+          <tr><td style="padding:70pt 20pt;background:${pal.soft};">${doc.logo ? `<img src="${doc.logo}" width="96" style="margin-bottom:10pt;"/><br/>` : ''}
+            <div style="font-size:13pt;font-weight:bold;color:${pal.accent};">${esc(doc.subject)} — ${esc(doc.grade)}</div>
+            <div style="font-size:27pt;font-weight:bold;color:${pal.primary};margin:12pt 0;">${esc(doc.title)}</div>
+            ${doc.subtitle ? `<div style="font-size:12pt;color:#475569;margin-bottom:12pt;">${esc(doc.subtitle)}</div>` : ''}
+            <div style="font-size:15pt;font-weight:bold;color:#111827;">إعداد ${esc(doc.teacher)}</div>
+          </td></tr>
+          <tr><td style="border-top:1.5pt solid ${pal.primary};font-size:10.5pt;font-weight:bold;">${esc(doc.footerNote)} &nbsp;|&nbsp; <span dir="ltr">${esc(doc.contact)}</span></td></tr>
+        </table><br clear="all" style="page-break-before:always;" />`;
+      }
+
+      if (doc.showToc && lastTocPages.length) {
+        body += `<table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;margin-bottom:10pt;"><tr><td align="center" style="background:${pal.primary};color:#ffffff;font-size:16pt;font-weight:bold;border-bottom:3pt solid ${pal.accent};">فهرس المحتويات</td></tr></table>`;
+        body += `<table width="100%" cellpadding="4" cellspacing="0" style="border-collapse:collapse;">` +
+          lastTocPages.map(e => `<tr><td style="border-bottom:1pt dotted #94a3b8;font-weight:${e.type === 'h1' ? 'bold' : 'normal'};padding-right:${e.type === 'h2' ? '18pt' : '2pt'};color:${e.type === 'h1' ? pal.primary : '#374151'};">${esc(e.text)}</td><td width="45" align="center" style="border-bottom:1pt dotted #94a3b8;font-weight:bold;color:${pal.primary};">${convertNums(e.page, nm)}</td></tr>`).join('') +
+          `</table><br clear="all" style="page-break-before:always;" />`;
+      }
+
+      let qn = 0;
+      body += doc.blocks.map(b => {
+        if (b.type === 'qa' || b.type === 'min') qn++;
+        return blockWord(b, qn);
+      }).join('');
+
+      const gutterCss = doc.gutter > 0 ? `margin-right:${doc.margin + doc.gutter}mm;margin-left:${doc.margin}mm;` : `margin-right:${doc.margin}mm;margin-left:${doc.margin}mm;`;
+      return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" dir="rtl" lang="ar">
+        <head><meta charset="utf-8"/><title>${esc(doc.title)}</title>
+        <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
+        <style>
+          @page Section1 { size: 210mm 297mm; margin-top:${doc.margin}mm; margin-bottom:${doc.margin}mm; ${gutterCss} ${doc.gutter > 0 ? 'mso-mirror-margins:yes;' : ''} }
+          div.Section1 { page: Section1; }
+          body { direction: rtl; font-family: ${doc.font}; font-size: ${doc.fontSize}pt; line-height: ${doc.lineHeight}; color: #111827; }
+        </style></head>
+        <body><div class="Section1">${body}</div></body></html>`;
+    }
+
+    function downloadBlob(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+    }
+
+    /* ═══════════════════════════════════════════
+       10. Sync Controls, Profiles & Projects UI
+       ═══════════════════════════════════════════ */
+    function renderPaletteGrid() {
+      const doc = activeDoc();
+      $('paletteGrid').innerHTML = Object.entries(PALETTES).map(([k, p]) =>
+        `<button data-pal="${k}" class="palette-item${doc.palette === k ? ' active' : ''}">
+          <span class="swatch" style="background:linear-gradient(135deg,${p.primary} 50%,${p.accent} 50%);"></span>
+          <span style="font-size:11.5px;font-weight:700;">${p.name}</span>
+        </button>`
+      ).join('');
+      document.querySelectorAll('[data-pal]').forEach(btn => btn.addEventListener('click', () => {
+        snapshot(); activeDoc().palette = btn.dataset.pal;
+        renderPaletteGrid(); renderCoverGrid(); scheduleRender(true); scheduleSave();
+      }));
+    }
+
+    function renderCoverGrid() {
+      const doc = activeDoc();
+      $('coverGrid').innerHTML = COVERS.map(c =>
+        `<button data-cv="${c.id}" class="cover-tile${doc.coverDesign === c.id ? ' active' : ''}">
+          <div class="cover-mini">${renderCoverMini(c.id)}</div>${c.name}
+        </button>`
+      ).join('');
+      document.querySelectorAll('[data-cv]').forEach(btn => btn.addEventListener('click', () => {
+        snapshot(); activeDoc().coverDesign = btn.dataset.cv;
+        renderCoverGrid(); scheduleRender(true); scheduleSave();
+      }));
+    }
+
+    function renderProfiles() {
+      const sel = $('selProfile');
+      sel.innerHTML = store.profiles.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+    }
+
+    function renderProjects() {
+      const wrap = $('projectsList');
+      wrap.innerHTML = store.projects.map(p => {
+        const isAct = p.id === store.activeId;
+        return `<div class="between" style="padding:7px 9px;border-radius:8px;border:1.5px solid ${isAct ? 'var(--ui-primary)' : 'var(--ui-border)'};background:var(--ui-card);">
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:800;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.title || 'بدون عنوان')}</div>
+            <div style="font-size:10.5px;color:var(--ui-muted);">${esc(p.subject || '')} • ${p.blocks.length} عنصر</div>
+          </div>
+          <div class="row" style="gap:4px;">
+            ${isAct ? '<span class="badge badge-ok">مفتوح</span>' : `<button data-open-p="${p.id}" class="btn btn-xs btn-primary">فتح</button>`}
+            <button data-dup-p="${p.id}" class="btn btn-xs">نسخ</button>
+            ${store.projects.length > 1 ? `<button data-del-p="${p.id}" class="btn btn-xs btn-danger">حذف</button>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+      wrap.querySelectorAll('[data-open-p]').forEach(btn => btn.addEventListener('click', () => {
+        store.activeId = btn.dataset.openP;
+        undoStack = [JSON.stringify(activeDoc())]; redoStack = [];
+        syncAllUI(); scheduleRender(true); scheduleSave();
+      }));
+      wrap.querySelectorAll('[data-dup-p]').forEach(btn => btn.addEventListener('click', () => {
+        const orig = store.projects.find(p => p.id === btn.dataset.dupP); if (!orig) return;
+        const cp = JSON.parse(JSON.stringify(orig));
+        cp.id = uid(); cp.title = (cp.title || 'ملزمة') + ' (نسخة)';
+        store.projects.unshift(cp); store.activeId = cp.id;
+        syncAllUI(); scheduleRender(true); scheduleSave(); toast('تم نسخ المشروع');
+      }));
+      wrap.querySelectorAll('[data-del-p]').forEach(btn => btn.addEventListener('click', () => {
+        if (!confirm('حذف هذا المشروع نهائياً؟')) return;
+        store.projects = store.projects.filter(p => p.id !== btn.dataset.delP);
+        if (store.activeId === btn.dataset.delP) store.activeId = store.projects[0].id;
+        syncAllUI(); scheduleRender(true); scheduleSave(); toast('تم حذف المشروع');
+      }));
+    }
+
+    function syncAllUI() {
+      const d = activeDoc();
+      document.documentElement.setAttribute('data-ui-theme', store.uiTheme || 'light');
+      $('selStyle').value = d.style;
+      $('selFrame').value = d.frame;
+      $('selPattern').value = d.pattern;
+      $('selNumerals').value = d.numerals;
+      $('selFont').value = d.font;
+      $('selGap').value = String(d.gap);
+      $('rngFontSize').value = String(d.fontSize); $('lblFontSize').textContent = `${d.fontSize}pt`;
+      $('rngLineHeight').value = String(d.lineHeight); $('lblLineHeight').textContent = Number(d.lineHeight).toFixed(2);
+      $('rngMargin').value = String(d.margin); $('lblMargin').textContent = `${d.margin}mm`;
+      $('rngGutter').value = String(d.gutter); $('lblGutter').textContent = `${d.gutter}mm`;
+      $('chkCover').checked = d.showCover;
+      $('chkToc').checked = d.showToc;
+      $('chkAnswers').checked = d.showAnswers;
+      $('chkAutoNum').checked = d.autoNum;
+      $('chkTwoCol').checked = d.twoCol;
+
+      $('inpTitle').value = d.title || '';
+      $('inpSubtitle').value = d.subtitle || '';
+      $('inpSubject').value = d.subject || '';
+      $('inpGrade').value = d.grade || '';
+      $('inpTeacher').value = d.teacher || '';
+      $('inpYear').value = d.year || '';
+      $('inpLibrary').value = d.library || '';
+      $('inpContact').value = d.contact || '';
+      $('inpFooterNote').value = d.footerNote || '';
+      $('chkHdrLogo').checked = !!d.showHdrLogo;
+      $('chkWm').checked = !!d.watermark;
+      $('selWmType').value = d.wmType || 'text';
+      $('inpWmText').value = d.wmText || '';
+      $('rngWmOp').value = String(d.wmOpacity || 6); $('lblWmOp').textContent = `${d.wmOpacity || 6}%`;
+      $('rngWmAngle').value = String(d.wmAngle ?? -32); $('lblWmAngle').textContent = `${d.wmAngle ?? -32}°`;
+
+      // Logo status
+      const hasLogo = !!d.logo;
+      $('logoPreviewThumb').style.display = hasLogo ? 'block' : 'none';
+      if (hasLogo) $('logoPreviewThumb').src = d.logo;
+      $('btnRemoveLogo').style.display = hasLogo ? 'inline-flex' : 'none';
+      $('logoStatus').textContent = hasLogo ? 'الشعار محفوظ وجاهز للطباعة ✓' : 'لم يُضف شعار بعد';
+
+      renderPaletteGrid();
+      renderCoverGrid();
+      renderProfiles();
+      renderProjects();
+      renderBlocksEditor();
+      if (editorMode === 'text') $('rawTextArea').value = blocksToText(d.blocks);
+    }
+
+    function applyInlineFormat(kind) {
+      const el = lastFocusedInput;
+      if (!el || !document.body.contains(el)) return toast('ضع المؤشر داخل أي حقل نص أولاً');
+      const s = el.selectionStart ?? 0, e = el.selectionEnd ?? 0;
+      const v = el.value, sel = v.slice(s, e);
+      let rep = sel;
+      if (kind === 'bold') rep = `**${sel || 'نص غامق'}**`;
+      else if (kind === 'italic') rep = `*${sel || 'نص مائل'}*`;
+      else if (kind === 'underline') rep = `__${sel || 'نص تحته خط'}__`;
+      else if (kind === 'mark') rep = `==${sel || 'كلمة مهمة'}==`;
+      else if (kind === 'blank') rep = ' .............. ';
+      el.value = v.slice(0, s) + rep + v.slice(e);
+      el.focus();
+      el.setSelectionRange(s + rep.length, s + rep.length);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function insertSymbol(sym) {
+      const el = lastFocusedInput;
+      if (!el || !document.body.contains(el)) return toast('ضع المؤشر داخل حقل السؤال أو القانون أولاً');
+      const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? el.value.length;
+      el.value = el.value.slice(0, s) + sym + el.value.slice(e);
+      el.focus();
+      el.setSelectionRange(s + sym.length, s + sym.length);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    /* ═══════════════════════════════════════════
+       11. Event Binding & PWA Setup
+       ═══════════════════════════════════════════ */
+    function init() {
+      // Build Add-Block buttons
+      $('addBlockGrid').innerHTML = BLOCK_TYPES.map(bt =>
+        `<button data-add="${bt.type}" class="add-btn" style="--ac:${bt.color};">+ ${bt.label}</button>`
+      ).join('');
+      document.querySelectorAll('[data-add]').forEach(btn => btn.addEventListener('click', () => {
+        snapshot();
+        activeDoc().blocks.push(newBlock(btn.dataset.add));
+        renderBlocksEditor(); scheduleRender(true); scheduleSave();
+        const lst = $('tab-content'); lst.scrollTop = lst.scrollHeight;
+      }));
+
+      // Track last focused text input for toolbar
+      document.addEventListener('focusin', e => {
+        if ((e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type === 'text')) && e.target.closest('#editorPanel')) {
+          lastFocusedInput = e.target;
+        }
+      });
+
+      // Format & symbol buttons
+      document.querySelectorAll('[data-fmt]').forEach(b => {
+        b.addEventListener('mousedown', e => e.preventDefault());
+        b.addEventListener('click', () => applyInlineFormat(b.dataset.fmt));
+      });
+      document.querySelectorAll('[data-sym]').forEach(b => {
+        b.addEventListener('mousedown', e => e.preventDefault());
+        b.addEventListener('click', () => insertSymbol(b.dataset.sym));
+      });
+
+      // Desktop Tabs
+      document.querySelectorAll('.panel-tab').forEach(btn => btn.addEventListener('click', () => {
+        const t = btn.dataset.tab;
+        document.querySelectorAll('.panel-tab').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-body').forEach(sec => sec.classList.toggle('active', sec.id === 'tab-' + t));
+      }));
+
+      // Mobile bar
+      document.querySelectorAll('[data-mob]').forEach(btn => btn.addEventListener('click', () => {
+        const m = btn.dataset.mob;
+        document.querySelectorAll('[data-mob]').forEach(b => b.classList.toggle('btn-active', b === btn));
+        if (m === 'preview') {
+          $('editorPanel').classList.add('mob-hide');
+          $('previewPanel').classList.remove('mob-hide');
+          setTimeout(fitZoom, 40);
+        } else {
+          $('previewPanel').classList.add('mob-hide');
+          $('editorPanel').classList.remove('mob-hide');
+          const tabMap = { editor: 'content', design: 'design', brand: 'brand' };
+          const target = tabMap[m] || 'content';
+          document.querySelectorAll('.panel-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === target));
+          document.querySelectorAll('.tab-body').forEach(sec => sec.classList.toggle('active', sec.id === 'tab-' + target));
+        }
+      }));
+
+      // Dual Editor Switch
+      $('modeBlocks').addEventListener('click', () => {
+        if (editorMode === 'text') {
+          const d = activeDoc();
+          const existingImgs = d.blocks.filter(b => b.type === 'image');
+          d.blocks = textToBlocks($('rawTextArea').value, existingImgs);
+          renderBlocksEditor();
+        }
+        editorMode = 'blocks';
+        $('modeBlocks').classList.add('active'); $('modeText').classList.remove('active');
+        $('blocksEditorView').style.display = 'flex';
+        $('textEditorView').style.display = 'none';
+        scheduleRender(true);
+      });
+      $('modeText').addEventListener('click', () => {
+        if (editorMode === 'blocks') {
+          $('rawTextArea').value = blocksToText(activeDoc().blocks);
+        }
+        editorMode = 'text';
+        $('modeText').classList.add('active'); $('modeBlocks').classList.remove('active');
+        $('blocksEditorView').style.display = 'none';
+        $('textEditorView').style.display = 'flex';
+      });
+      $('rawTextArea').addEventListener('input', () => {
+        const d = activeDoc();
+        const imgs = d.blocks.filter(b => b.type === 'image');
+        d.blocks = textToBlocks($('rawTextArea').value, imgs);
+        scheduleRender(); scheduleSave();
+      });
+      $('btnSmartClean').addEventListener('click', () => {
+        snapshot();
+        $('rawTextArea').value = smartCleanRaw($('rawTextArea').value);
+        const imgs = activeDoc().blocks.filter(b => b.type === 'image');
+        activeDoc().blocks = textToBlocks($('rawTextArea').value, imgs);
+        scheduleRender(true); scheduleSave();
+        toast('تم تنظيف النص وتنسيق العناوين والأسئلة تلقائياً');
+      });
+      $('btnTextToBlocks').addEventListener('click', () => $('modeBlocks').click());
+      $('btnToggleCheat').addEventListener('click', () => {
+        const el = $('cheatSheet');
+        el.style.display = el.style.display === 'none' ? 'block' : 'none';
+      });
+
+      // Presets
+      document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        const p = PRESETS[key]; if (!p) return;
+        snapshot();
+        const d = activeDoc();
+        d.title = p.meta.title; d.subtitle = p.meta.subtitle;
+        d.subject = p.meta.subject; d.grade = p.meta.grade;
+        d.palette = p.meta.palette; d.coverDesign = p.meta.coverDesign;
+        d.pattern = p.meta.pattern; d.numerals = p.meta.numerals;
+        d.blocks = p.blocks.map(b => Object.assign({ id: uid(), collapsed: false }, JSON.parse(JSON.stringify(b))));
+        syncAllUI(); scheduleRender(true); scheduleSave();
+        toast(`تم تحميل نموذج: ${p.meta.subject}`);
+      }));
+
+      // Top actions
+      $('btnUndo').addEventListener('click', undo);
+      $('btnRedo').addEventListener('click', redo);
+      $('btnUiTheme').addEventListener('click', () => {
+        store.uiTheme = store.uiTheme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-ui-theme', store.uiTheme);
+        scheduleSave();
+      });
+      $('btnPrint').addEventListener('click', () => { renderAllPages(); setTimeout(() => window.print(), 100); });
+      $('btnExportWord').addEventListener('click', () => {
+        renderAllPages();
+        const html = buildWordDoc();
+        const fname = (activeDoc().title || 'ملزمة').replace(/[\\/:*?"<>|]/g, '_') + '.doc';
+        downloadBlob('\ufeff' + html, fname, 'application/msword;charset=utf-8');
+        toast('تم تنزيل ملف Word (.doc) مع الفهرس والغلاف!');
+      });
+      $('btnCopyWord').addEventListener('click', async () => {
+        renderAllPages();
+        const html = buildWordDoc();
+        const m = html.match(/<div class="Section1">([\s\S]*)<\/div><\/body>/);
+        const frag = m ? m[1] : html;
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({
+              'text/html': new Blob([frag], { type: 'text/html' }),
+              'text/plain': new Blob([blocksToText(activeDoc().blocks)], { type: 'text/plain' })
+            })]);
+            return toast('تم النسخ! افتح Word واضغط Ctrl+V');
+          }
+        } catch (_) {}
+        const h = $('copyHelper'); h.innerHTML = frag;
+        const r = document.createRange(); r.selectNodeContents(h);
+        const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        document.execCommand('copy'); s.removeAllRanges(); h.innerHTML = '';
+        toast('تم النسخ! الصقه داخل Word بالضغط على Ctrl+V');
+      });
+
+      // Preview quick toggles
+      $('chipAnswers').addEventListener('click', () => {
+        activeDoc().showAnswers = !activeDoc().showAnswers;
+        $('chkAnswers').checked = activeDoc().showAnswers;
+        scheduleRender(true); scheduleSave();
+      });
+      $('chipBw').addEventListener('click', () => {
+        const d = activeDoc();
+        if (d.palette === 'bw') d.palette = d._prevPalette || 'navy';
+        else { d._prevPalette = d.palette; d.palette = 'bw'; }
+        renderPaletteGrid(); renderCoverGrid(); scheduleRender(true); scheduleSave();
+      });
+      $('rngZoom').addEventListener('input', e => { store.zoom = Number(e.target.value); applyZoom(); scheduleSave(); });
+      $('btnFit').addEventListener('click', fitZoom);
+
+      // Design controls
+      [['selStyle', 'style'], ['selFrame', 'frame'], ['selPattern', 'pattern'], ['selNumerals', 'numerals'], ['selFont', 'font'], ['selWmType', 'wmType']]
+        .forEach(([id, k]) => $(id).addEventListener('change', e => { activeDoc()[k] = e.target.value; scheduleRender(true); scheduleSave(); }));
+      $('selGap').addEventListener('change', e => { activeDoc().gap = Number(e.target.value); scheduleRender(true); scheduleSave(); });
+
+      [['rngFontSize', 'fontSize', 'lblFontSize', v => `${v}pt`],
+       ['rngLineHeight', 'lineHeight', 'lblLineHeight', v => Number(v).toFixed(2)],
+       ['rngMargin', 'margin', 'lblMargin', v => `${v}mm`],
+       ['rngGutter', 'gutter', 'lblGutter', v => `${v}mm`],
+       ['rngWmOp', 'wmOpacity', 'lblWmOp', v => `${v}%`],
+       ['rngWmAngle', 'wmAngle', 'lblWmAngle', v => `${v}°`]]
+        .forEach(([id, k, lid, fmt]) => $(id).addEventListener('input', e => {
+          const val = Number(e.target.value); activeDoc()[k] = val; $(lid).textContent = fmt(val);
+          scheduleRender(); scheduleSave();
+        }));
+
+      [['chkCover', 'showCover'], ['chkToc', 'showToc'], ['chkAnswers', 'showAnswers'],
+       ['chkAutoNum', 'autoNum'], ['chkTwoCol', 'twoCol'], ['chkHdrLogo', 'showHdrLogo'], ['chkWm', 'watermark']]
+        .forEach(([id, k]) => $(id).addEventListener('change', e => { activeDoc()[k] = e.target.checked; scheduleRender(true); scheduleSave(); }));
+
+      // Brand inputs
+      [['inpTitle', 'title'], ['inpSubtitle', 'subtitle'], ['inpSubject', 'subject'], ['inpGrade', 'grade'],
+       ['inpTeacher', 'teacher'], ['inpYear', 'year'], ['inpLibrary', 'library'], ['inpContact', 'contact'],
+       ['inpFooterNote', 'footerNote'], ['inpWmText', 'wmText']]
+        .forEach(([id, k]) => $(id).addEventListener('input', e => { activeDoc()[k] = e.target.value; scheduleRender(); scheduleSave(); }));
+
+      // Logo upload
+      $('inpLogoFile').addEventListener('change', e => {
+        const file = e.target.files?.[0]; if (!file) return;
+        const rd = new FileReader();
+        rd.onload = () => compressImage(String(rd.result), 500, url => {
+          snapshot(); activeDoc().logo = url;
+          syncAllUI(); scheduleRender(true); scheduleSave();
+          toast('تم رفع وحفظ شعار المكتبة بنجاح');
+        });
+        rd.readAsDataURL(file); e.target.value = '';
+      });
+      $('btnRemoveLogo').addEventListener('click', () => {
+        snapshot(); activeDoc().logo = '';
+        syncAllUI(); scheduleRender(true); scheduleSave();
+      });
+
+      // Profiles
+      $('btnLoadProfile').addEventListener('click', () => {
+        const pr = store.profiles.find(p => p.id === $('selProfile').value); if (!pr) return;
+        snapshot(); const d = activeDoc();
+        ['library', 'teacher', 'subject', 'grade', 'year', 'contact', 'wmText', 'palette', 'coverDesign', 'logo']
+          .forEach(k => { if (pr[k] !== undefined) d[k] = pr[k]; });
+        syncAllUI(); scheduleRender(true); scheduleSave();
+        toast(`تم تطبيق بروفايل: ${pr.name}`);
+      });
+      $('btnSaveProfile').addEventListener('click', () => {
+        const d = activeDoc();
+        const name = prompt('اسم البروفايل (مثلاً: أ. سارة — إنكليزي):', `${d.teacher} — ${d.subject}`);
+        if (!name || !name.trim()) return;
+        const pr = {
+          id: uid(), name: name.trim(), library: d.library, teacher: d.teacher,
+          subject: d.subject, grade: d.grade, year: d.year, contact: d.contact,
+          wmText: d.wmText, palette: d.palette, coverDesign: d.coverDesign, logo: d.logo
+        };
+        store.profiles.push(pr); renderProfiles(); $('selProfile').value = pr.id;
+        scheduleSave(); toast('تم حفظ البروفايل بنجاح!');
+      });
+      $('btnDelProfile').addEventListener('click', () => {
+        if (store.profiles.length <= 1) return toast('لا يمكن حذف آخر بروفايل', true);
+        const id = $('selProfile').value;
+        store.profiles = store.profiles.filter(p => p.id !== id);
+        renderProfiles(); scheduleSave(); toast('تم حذف البروفايل');
+      });
+
+      // Projects & JSON backup
+      $('btnNewProject').addEventListener('click', () => {
+        const nd = makeDefaultDoc('bio');
+        nd.title = 'ملزمة جديدة';
+        nd.blocks = [newBlock('h1'), newBlock('def'), newBlock('qa')];
+        store.projects.unshift(nd); store.activeId = nd.id;
+        undoStack = [JSON.stringify(nd)]; redoStack = [];
+        syncAllUI(); scheduleRender(true); scheduleSave();
+        toast('تم إنشاء مشروع جديد');
+      });
+      $('btnExportJson').addEventListener('click', () => {
+        const d = activeDoc();
+        const fn = (d.title || 'ملزمة').replace(/[\\/:*?"<>|]/g, '_') + '.malzama.json';
+        downloadBlob(JSON.stringify(d, null, 2), fn, 'application/json');
+        toast('تم تصدير ملف الملزمة (.json)');
+      });
+      $('inpImportJson').addEventListener('change', e => {
+        const file = e.target.files?.[0]; if (!file) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          try {
+            const obj = JSON.parse(String(rd.result));
+            if (!obj.blocks || !Array.isArray(obj.blocks)) throw new Error('invalid');
+            obj.id = uid();
+            store.projects.unshift(obj); store.activeId = obj.id;
+            syncAllUI(); scheduleRender(true); scheduleSave();
+            toast('تم استيراد الملزمة بنجاح!');
+          } catch (_) { toast('تعذّر قراءة الملف — تأكد من صيغة .json', true); }
+        };
+        rd.readAsText(file, 'utf-8'); e.target.value = '';
+      });
+      $('btnBackupAll').addEventListener('click', () => {
+        downloadBlob(JSON.stringify(store, null, 2), 'malzama_studio_backup.json', 'application/json');
+        toast('تم تنزيل النسخة الاحتياطية الكاملة');
+      });
+      $('inpRestoreAll').addEventListener('change', e => {
+        const file = e.target.files?.[0]; if (!file) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          try {
+            const obj = JSON.parse(String(rd.result));
+            if (!obj.projects || !obj.projects.length) throw new Error('invalid');
+            store = Object.assign(store, obj);
+            syncAllUI(); scheduleRender(true); scheduleSave();
+            toast('تمت استعادة كل المشاريع والبروفايلات!');
+          } catch (_) { toast('ملف النسخة الاحتياطية غير صالح', true); }
+        };
+        rd.readAsText(file, 'utf-8'); e.target.value = '';
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+          e.preventDefault(); undo();
+        } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z')) && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+          e.preventDefault(); redo();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+          e.preventDefault(); renderAllPages(); setTimeout(() => window.print(), 80);
+        }
+      });
+
+      window.addEventListener('resize', () => { if (window.innerWidth >= 1024) fitZoom(); });
+
+      // PWA install & Service Worker (only runs on http/https)
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault(); deferredPrompt = e; $('btnInstall').style.display = 'inline-flex';
+      });
+      $('btnInstall').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt(); await deferredPrompt.userChoice;
+        deferredPrompt = null; $('btnInstall').style.display = 'none';
+      });
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js').then(reg => {
+            const showUpd = w => {
+              $('updateBanner').style.display = 'block';
+              $('btnApplyUpdate').onclick = () => w.postMessage({ action: 'SKIP_WAITING' });
+            };
+            if (reg.waiting && navigator.serviceWorker.controller) showUpd(reg.waiting);
+            reg.addEventListener('updatefound', () => {
+              const nw = reg.installing;
+              nw.addEventListener('statechange', () => {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpd(nw);
+              });
+            });
+          }).catch(() => {});
+          let refreshing = false;
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (refreshing) return; refreshing = true; location.reload();
+          });
+        });
+      }
+    }
+
+    loadStore();
+    init();
+    syncAllUI();
+    renderAllPages();
+    setTimeout(fitZoom, 80);
+  })();
+  </script>
+</body>
+</html>

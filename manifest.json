@@ -1,0 +1,21 @@
+{
+  "name": "مُنسّق الملازم الذكي الاحترافي",
+  "short_name": "مُنسّق الملازم",
+  "description": "أداة احترافية لتنضيد وتنسيق الملازم الدراسية (علمي، أدبي، إنكليزي، وزاريات) مع فهرس وتقسيم صفحات A4 تلقائي وتصدير للوورد وPDF",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "ar",
+  "dir": "rtl",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
