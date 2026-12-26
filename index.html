@@ -744,6 +744,33 @@
           <button data-sym="→" class="btn btn-xs">→</button>
           <button data-sym="⇌" class="btn btn-xs">⇌</button>
           <button data-sym="°" class="btn btn-xs">°</button>
+          <span style="width:1px; height:16px; background:var(--ui-border); margin:0 2px;"></span>
+          <button id="btnToggleFind" class="btn btn-xs" title="بحث واستبدال داخل الملزمة (Ctrl+F)">بحث</button>
+        </div>
+
+        <!-- Collapsible Find & Replace Bar -->
+        <div id="findReplaceBar" class="card" style="display:none; flex-direction:column; gap:6px; padding:8px;">
+          <div class="between" style="gap:6px;">
+            <span style="font-size:11.5px; font-weight:800; color:var(--ui-primary);">بحث واستبدال داخل الملزمة</span>
+            <div class="row" style="gap:6px;">
+              <span id="findCountBadge" class="badge" style="font-size:10.5px;">0 نتائج</span>
+              <button id="btnCloseFind" type="button" class="btn btn-xs" title="إغلاق">×</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <input id="inpFind" class="input" type="text" placeholder="ابحث عن كلمة أو عبارة..." />
+            <input id="inpReplace" class="input" type="text" placeholder="استبدال بـ..." />
+          </div>
+          <div class="between" style="gap:6px;">
+            <label class="row" style="font-size:11px; color:var(--ui-muted); cursor:pointer; gap:4px;">
+              <input id="chkFindCase" type="checkbox" style="accent-color:var(--ui-primary);" />
+              <span>مطابقة الأحرف (EN)</span>
+            </label>
+            <div class="row" style="gap:4px;">
+              <button id="btnFindNext" type="button" class="btn btn-xs">التالي</button>
+              <button id="btnReplaceAll" type="button" class="btn btn-xs btn-primary">استبدال الكل</button>
+            </div>
+          </div>
         </div>
 
         <!-- Visual Blocks Mode -->
@@ -2881,9 +2908,118 @@
         rd.readAsText(file, 'utf-8'); e.target.value = '';
       });
 
+      // Find & Replace across all block text fields (safe: never touches id, type, src)
+      const TEXT_FIELDS = ['text', 'tag', 'label', 'q', 'a', 'mark', 'badge', 'math', 'note', 'steps', 'answer', 'source', 'caption'];
+      let findCursor = -1;
+      const escapeReg = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const getFindRegex = () => {
+        const q = $('inpFind').value;
+        if (!q) return null;
+        return new RegExp(escapeReg(q), $('chkFindCase').checked ? 'g' : 'gi');
+      };
+      const blockMatches = (b, rx) => {
+        if (!rx) return 0;
+        let total = 0;
+        const countIn = s => {
+          if (typeof s !== 'string' || !s) return;
+          const m = s.match(rx);
+          if (m) total += m.length;
+        };
+        TEXT_FIELDS.forEach(k => countIn(b[k]));
+        if (Array.isArray(b.items)) b.items.forEach(countIn);
+        if (Array.isArray(b.rows)) b.rows.forEach(r => r.forEach(countIn));
+        return total;
+      };
+      const updateFindCount = () => {
+        const rx = getFindRegex();
+        if (!rx) { $('findCountBadge').textContent = '0 نتائج'; return 0; }
+        let total = 0;
+        activeDoc().blocks.forEach(b => { total += blockMatches(b, rx); });
+        $('findCountBadge').textContent = `${total} ${total === 1 ? 'نتيجة' : 'نتائج'}`;
+        return total;
+      };
+      const toggleFindBar = force => {
+        const bar = $('findReplaceBar');
+        const open = typeof force === 'boolean' ? force : bar.style.display === 'none';
+        bar.style.display = open ? 'flex' : 'none';
+        $('btnToggleFind').classList.toggle('btn-active', open);
+        if (open) {
+          // Make sure content tab is active
+          document.querySelectorAll('.panel-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'content'));
+          document.querySelectorAll('.tab-body').forEach(sec => sec.classList.toggle('active', sec.id === 'tab-content'));
+          setTimeout(() => { $('inpFind').focus(); $('inpFind').select(); }, 30);
+          updateFindCount();
+        }
+      };
+      $('btnToggleFind').addEventListener('click', () => toggleFindBar());
+      $('btnCloseFind').addEventListener('click', () => toggleFindBar(false));
+      $('inpFind').addEventListener('input', () => { findCursor = -1; updateFindCount(); });
+      $('chkFindCase').addEventListener('change', () => { findCursor = -1; updateFindCount(); });
+      $('btnFindNext').addEventListener('click', () => {
+        const rx = getFindRegex();
+        if (!rx) return toast('اكتب كلمة للبحث عنها أولاً');
+        const d = activeDoc();
+        const hits = [];
+        d.blocks.forEach((b, i) => { if (blockMatches(b, rx) > 0) hits.push(i); });
+        if (!hits.length) return toast('لم يُعثر على نتائج');
+        findCursor = (findCursor + 1) % hits.length;
+        const targetIdx = hits[findCursor];
+        if (editorMode === 'blocks') {
+          if (d.blocks[targetIdx].collapsed) {
+            d.blocks[targetIdx].collapsed = false;
+            renderBlocksEditor();
+          }
+          const card = $('blocksList').children[targetIdx];
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.style.outline = '2.5px solid var(--ui-accent)';
+            setTimeout(() => { card.style.outline = ''; }, 1400);
+          }
+          toast(`نتيجة ${findCursor + 1} من ${hits.length} بطاقات`);
+        } else {
+          const ta = $('rawTextArea');
+          const m = ta.value.toLowerCase().indexOf($('inpFind').value.toLowerCase());
+          if (m >= 0) {
+            ta.focus();
+            ta.setSelectionRange(m, m + $('inpFind').value.length);
+          }
+        }
+      });
+      $('btnReplaceAll').addEventListener('click', () => {
+        const query = $('inpFind').value;
+        if (!query) return toast('اكتب كلمة للبحث عنها أولاً');
+        const rx = getFindRegex();
+        const rep = $('inpReplace').value;
+        const d = activeDoc();
+        let count = 0;
+        const replaceIn = s => {
+          if (typeof s !== 'string' || !s) return s;
+          return s.replace(rx, () => { count++; return rep; });
+        };
+        const totalCheck = updateFindCount();
+        if (!totalCheck) return toast('لا توجد نتائج لاستبدالها');
+        snapshot();
+        d.blocks.forEach(b => {
+          TEXT_FIELDS.forEach(k => { if (typeof b[k] === 'string') b[k] = replaceIn(b[k]); });
+          if (Array.isArray(b.items)) b.items = b.items.map(replaceIn);
+          if (Array.isArray(b.rows)) b.rows = b.rows.map(r => r.map(replaceIn));
+        });
+        snapshot();
+        renderBlocksEditor();
+        if (editorMode === 'text') $('rawTextArea').value = blocksToText(d.blocks);
+        scheduleRender(true);
+        scheduleSave();
+        updateFindCount();
+        toast(`تم استبدال ${count} ${count === 1 ? 'موضع' : 'مواضع'} (تگدر تضغط تراجع)`);
+      });
+
       // Keyboard shortcuts
       document.addEventListener('keydown', e => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+          e.preventDefault(); toggleFindBar(true);
+        } else if (e.key === 'Escape' && $('findReplaceBar').style.display !== 'none') {
+          toggleFindBar(false);
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
           e.preventDefault(); undo();
         } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z')) && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
           e.preventDefault(); redo();
