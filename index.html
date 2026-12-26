@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1e3a8a" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="description" content="مُنسّق الملازم الذكي الاحترافي — أداة أوفلاين متكاملة لتنضيد الملازم العلمية والأدبية والإنكليزية والوزاريات مع تقسيم تلقائي لصفحات A4 وفهرس محتويات وتصدير للوورد وPDF." />
   <title>مُنسّق الملازم الذكي PRO</title>
   <link rel="manifest" href="manifest.json" />
@@ -13,6 +14,7 @@
        Design Tokens (Light & Dark Themes)
        ═══════════════════════════════════════════ */
     :root {
+      color-scheme: light;
       --ui-bg: #eef2f7;
       --ui-card: #ffffff;
       --ui-surface: #f8fafc;
@@ -32,6 +34,7 @@
       --ui-radius: 10px;
     }
     html[data-ui-theme="dark"] {
+      color-scheme: dark;
       --ui-bg: #0b1120;
       --ui-card: #131c31;
       --ui-surface: #0f172a;
@@ -616,10 +619,13 @@
     @media (max-width: 1023px) {
       .workspace { grid-template-columns: 1fr; height: auto; overflow: visible; }
       .panel-editor { border-left: none; }
+      .panel-tabs { display: none; }
       .panel-preview { min-height: 75vh; }
       .mobile-bar { display: flex; }
+      .mobile-bar .btn { padding: 6px 4px; font-size: 11px; }
       .mob-hide { display: none !important; }
       .add-grid { grid-template-columns: repeat(3, 1fr); }
+      .add-grid .add-btn:last-child { grid-column: 1 / -1; }
       .cover-grid { grid-template-columns: repeat(3, 1fr); }
     }
 
@@ -662,9 +668,15 @@
 
       <div class="top-actions">
         <button id="btnInstall" class="btn btn-sm" style="display:none; background:#dc2626; color:#fff; border-color:#dc2626;">تثبيت التطبيق</button>
-        <button id="btnUndo" class="btn btn-icon" title="تراجع (Ctrl+Z)">↩</button>
-        <button id="btnRedo" class="btn btn-icon" title="إعادة (Ctrl+Y)">↪</button>
-        <button id="btnUiTheme" class="btn btn-icon" title="تبديل الوضع الليلي/النهاري">◐</button>
+        <button id="btnUndo" class="btn btn-icon" title="تراجع (Ctrl+Z)" aria-label="تراجع">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+        </button>
+        <button id="btnRedo" class="btn btn-icon" title="إعادة (Ctrl+Y)" aria-label="إعادة">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+        </button>
+        <button id="btnUiTheme" class="btn btn-icon" title="تبديل الوضع الليلي/النهاري" aria-label="تبديل الثيم">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
         <button id="btnCopyWord" class="btn btn-sm" title="نسخ كامل الملزمة بالألوان والجداول للصقها داخل Microsoft Word">نسخ للوورد</button>
         <button id="btnExportWord" class="btn btn-sm btn-word" title="تنزيل ملف .doc يفتح مباشرة في Microsoft Word">تصدير Word</button>
         <button id="btnPrint" class="btn btn-sm btn-primary" title="طباعة أو حفظ كملف PDF بدقة عالية">طباعة / PDF</button>
@@ -675,6 +687,7 @@
       <button data-mob="editor" class="btn btn-sm btn-active">المحرر</button>
       <button data-mob="design" class="btn btn-sm">القالب</button>
       <button data-mob="brand" class="btn btn-sm">الهوية</button>
+      <button data-mob="projects" class="btn btn-sm">المشاريع</button>
       <button data-mob="preview" class="btn btn-sm" id="mobPreviewBtn">المعاينة</button>
     </div>
   </header>
@@ -1291,15 +1304,20 @@
     }
 
     function loadStore() {
+      let hadSavedTheme = false;
       try {
         const raw = localStorage.getItem(STORE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.projects) && parsed.projects.length) {
+            hadSavedTheme = !!parsed.uiTheme;
             store = Object.assign(store, parsed);
           }
         }
       } catch (_) {}
+      if (!hadSavedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        store.uiTheme = 'dark';
+      }
       if (!store.projects.length) {
         const d = makeDefaultDoc('bio');
         store.projects = [d];
@@ -2626,7 +2644,7 @@
         } else {
           $('previewPanel').classList.add('mob-hide');
           $('editorPanel').classList.remove('mob-hide');
-          const tabMap = { editor: 'content', design: 'design', brand: 'brand' };
+          const tabMap = { editor: 'content', design: 'design', brand: 'brand', projects: 'projects' };
           const target = tabMap[m] || 'content';
           document.querySelectorAll('.panel-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === target));
           document.querySelectorAll('.tab-body').forEach(sec => sec.classList.toggle('active', sec.id === 'tab-' + target));
